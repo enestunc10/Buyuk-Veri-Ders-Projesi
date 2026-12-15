@@ -1,0 +1,16 @@
+{
+  "raw_row_count": 3000000,
+  "clean_row_count": 3000000,
+  "ml_row_count": 2913802,
+  "csv_size_mb": 585.69,
+  "parquet_size_mb": 72.46,
+  "csv_load_sec": 5.81,
+  "parquet_load_sec": 0.44,
+  "yearly_weighted_delay_rate_pct": {
+    "2019": 19.03,
+    "2020": 9.8,
+    "2021": 17.24,
+    "2022": 21.04,
+    "2023": 23.03
+  }
+}

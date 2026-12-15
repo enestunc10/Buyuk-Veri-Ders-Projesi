@@ -1,0 +1,32 @@
+# Sanal ortam & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Büyük ham ve işlenmiş veri dosyaları (Git'e eklenmez)
+data/raw/*.csv
+data/raw/*.zip
+data/raw/*.parquet
+data/processed/*.parquet
+data/processed/*/
+
+# Eğitilmiş Spark MLlib modelleri
+models/*
+!models/.gitkeep
+
+# Spark & Hadoop geçici dosyaları
+spark-warehouse/
+metastore_db/
+derby.log
+tools/hadoop/
+
+# İşletim sistemi & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ders dokümanları (yerelde kalır)
+YMH421_Proje_Yonergesi.pdf

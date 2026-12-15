@@ -1,0 +1,186 @@
+{
+  "sample_fraction": 1.0,
+  "top_k_airports": 50,
+  "top_airports_file": "models\\top_airports.json",
+  "model_comparison": [
+    {
+      "Experiment": "LogisticRegression",
+      "AUC_ROC": 0.6412,
+      "AUC_PR": 0.3405,
+      "Accuracy": 0.572,
+      "Precision_Delay": 0.3026,
+      "Recall_Delay": 0.658,
+      "F1_Delay": 0.4146,
+      "TP": 68867,
+      "FP": 158697,
+      "TN": 191057,
+      "FN": 35792,
+      "Train_Sec": 17.9
+    },
+    {
+      "Experiment": "DecisionTree",
+      "AUC_ROC": 0.5766,
+      "AUC_PR": 0.2745,
+      "Accuracy": 0.5719,
+      "Precision_Delay": 0.3033,
+      "Recall_Delay": 0.6624,
+      "F1_Delay": 0.4161,
+      "TP": 69330,
+      "FP": 159221,
+      "TN": 190533,
+      "FN": 35329,
+      "Train_Sec": 11.0
+    },
+    {
+      "Experiment": "RandomForest",
+      "AUC_ROC": 0.6431,
+      "AUC_PR": 0.3465,
+      "Accuracy": 0.5553,
+      "Precision_Delay": 0.2974,
+      "Recall_Delay": 0.6834,
+      "F1_Delay": 0.4145,
+      "TP": 71526,
+      "FP": 168960,
+      "TN": 180794,
+      "FN": 33133,
+      "Train_Sec": 19.2
+    },
+    {
+      "Experiment": "GBTClassifier",
+      "AUC_ROC": 0.6512,
+      "AUC_PR": 0.3559,
+      "Accuracy": 0.5923,
+      "Precision_Delay": 0.3118,
+      "Recall_Delay": 0.6381,
+      "F1_Delay": 0.4189,
+      "TP": 66781,
+      "FP": 147381,
+      "TN": 202373,
+      "FN": 37878,
+      "Train_Sec": 44.0
+    }
+  ],
+  "covid_drift_experiment": [
+    {
+      "Experiment": "Rejim A: 2019-2022 (Ham Dahil)",
+      "AUC_ROC": 0.6512,
+      "AUC_PR": 0.3559,
+      "Accuracy": 0.5923,
+      "Precision_Delay": 0.3118,
+      "Recall_Delay": 0.6381,
+      "F1_Delay": 0.4189,
+      "TP": 66781,
+      "FP": 147381,
+      "TN": 202373,
+      "FN": 37878,
+      "Train_Sec": 43.7
+    },
+    {
+      "Experiment": "Rejim B: 2019-2022 + COVID_PERIOD",
+      "AUC_ROC": 0.6507,
+      "AUC_PR": 0.3567,
+      "Accuracy": 0.525,
+      "Precision_Delay": 0.2906,
+      "Recall_Delay": 0.7373,
+      "F1_Delay": 0.4169,
+      "TP": 77160,
+      "FP": 188346,
+      "TN": 161408,
+      "FN": 27499,
+      "Train_Sec": 44.6
+    },
+    {
+      "Experiment": "Rejim C: Yalnızca 2019 + 2022 (Pandemi Hariç)",
+      "AUC_ROC": 0.6509,
+      "AUC_PR": 0.3539,
+      "Accuracy": 0.5651,
+      "Precision_Delay": 0.3027,
+      "Recall_Delay": 0.6815,
+      "F1_Delay": 0.4192,
+      "TP": 71325,
+      "FP": 164288,
+      "TN": 185466,
+      "FN": 33334,
+      "Train_Sec": 27.9
+    }
+  ],
+  "best_tuned_model": {
+    "Experiment": "Tuned Best GBT Model",
+    "AUC_ROC": 0.6554,
+    "AUC_PR": 0.3612,
+    "Accuracy": 0.601,
+    "Precision_Delay": 0.3161,
+    "Recall_Delay": 0.6295,
+    "F1_Delay": 0.4209,
+    "TP": 65879,
+    "FP": 142522,
+    "TN": 207232,
+    "FN": 38780,
+    "Best_Regime": "Rejim A: 2019-2022 (Ham Dahil)",
+    "maxDepth": 6,
+    "maxIter": 30,
+    "Tune_Sec": 215.3
+  },
+  "top_features": [
+    {
+      "Feature": "CRS_DEP_HOUR_IMP",
+      "Importance": 0.1878
+    },
+    {
+      "Feature": "MONTH_IMP",
+      "Importance": 0.1044
+    },
+    {
+      "Feature": "DAY_OF_WEEK_IMP",
+      "Importance": 0.0714
+    },
+    {
+      "Feature": "ORIGIN_LON_IMP",
+      "Importance": 0.0623
+    },
+    {
+      "Feature": "DEST_LON_IMP",
+      "Importance": 0.0494
+    },
+    {
+      "Feature": "AIRLINE_CODE_OHE_WN",
+      "Importance": 0.0432
+    },
+    {
+      "Feature": "ORIGIN_LAT_IMP",
+      "Importance": 0.0392
+    },
+    {
+      "Feature": "AIRLINE_CODE_OHE_9E",
+      "Importance": 0.0338
+    },
+    {
+      "Feature": "DEST_LAT_IMP",
+      "Importance": 0.028
+    },
+    {
+      "Feature": "SEASON_OHE_Summer",
+      "Importance": 0.0259
+    },
+    {
+      "Feature": "DISTANCE_IMP",
+      "Importance": 0.0237
+    },
+    {
+      "Feature": "AIRLINE_CODE_OHE_G4",
+      "Importance": 0.0206
+    },
+    {
+      "Feature": "AIRLINE_CODE_OHE_F9",
+      "Importance": 0.0204
+    },
+    {
+      "Feature": "SEASON_OHE_Fall",
+      "Importance": 0.0192
+    },
+    {
+      "Feature": "AIRLINE_CODE_OHE_MQ",
+      "Importance": 0.0175
+    }
+  ]
+}

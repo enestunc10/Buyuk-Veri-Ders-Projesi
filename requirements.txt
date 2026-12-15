@@ -1,0 +1,12 @@
+# YMH421 Büyük Veri Analitiği - Ortak Python Bağımlılıkları
+# Önerilen ortam: Python 3.11 + Java 17 (LTS)
+pyspark>=3.5.3,<3.6.0
+numpy>=1.26.0,<2.0.0
+pandas>=2.1.0,<3.0.0
+pyarrow>=14.0.0,<20.0.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+jupyter>=1.0.0
+jupyterlab>=4.0.0
+ipykernel>=6.29.0
+nbformat>=5.10.0
