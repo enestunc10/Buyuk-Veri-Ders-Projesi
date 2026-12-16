@@ -7,7 +7,7 @@ Bu belge, **Aşama 1 (Veri Ön İşleme & MapReduce)** sonunda üretilen temizle
 ## Üretilen Ortak Tablolar (`data/processed/`)
 
 ### 1. `flights_clean.parquet` (Ana Uçuş Tablosu — 41 Sütun — Aşama 3, 4 ve 5 için)
-İptal ve yönlendirme bayrakları korunmuş, tarih/saat/dönem sütunları türetilmiş, tekrarlanan ve geçersiz havalimanı kodlu kayıtları temizlenmiş tüm uçuşlar (2019–2023, 3.000.000 kayıt).
+İptal ve yönlendirme bayrakları korunmuş, tarih/saat/dönem sütunları türetilmiş, tekrarlanan ve geçersiz havalimanı kodlu kayıtları temizlenmiş tüm uçuşlar (1 Ocak 2019 – 31 Ağustos 2023, 3.000.000 kayıt).
 
 | Sütun | Tip | Açıklama |
 | :--- | :--- | :--- |
@@ -56,7 +56,7 @@ Bu belge, **Aşama 1 (Veri Ön İşleme & MapReduce)** sonunda üretilen temizle
 ---
 
 ### 2. `flights_ml.parquet` (Makine Öğrenmesi Tablosu — 45 Sütun — Aşama 2 ve Opsiyonel Aşama 3 Replay için)
-`flights_clean.parquet` tablosunun yalnızca gerçekleşen (`CANCELLED == 0`, `DIVERTED == 0`, `ARR_DELAY` ve `CRS_ELAPSED_TIME` dolu) **2.913.802** satırından oluşur; ayrıca OpenFlights koordinatları (`ORIGIN_LAT`, `ORIGIN_LON`, `DEST_LAT`, `DEST_LON`) ile zenginleştirilmiş ve `IS_DELAYED` hedef etiketi kesinleştirilmiştir.
+`flights_clean.parquet` tablosunun yalnızca gerçekleşen (`CANCELLED == 0`, `DIVERTED == 0`, `ARR_DELAY` dolu ve `CRS_ELAPSED_TIME > 0`) **2.913.802** satırından oluşur; ayrıca OpenFlights koordinatları (`ORIGIN_LAT`, `ORIGIN_LON`, `DEST_LAT`, `DEST_LON`) ile zenginleştirilmiş ve `IS_DELAYED` hedef etiketi kesinleştirilmiştir.
 
 ---
 
@@ -86,11 +86,15 @@ OpenFlights `airports.dat` kaynağından temizlenmiş ve 3 harfli geçerli `IATA
 
 ---
 
+## Modelle veri alışverişi
+
+Tam çalıştırmada ikinci defter `models/temporal/` altına modeli ve aynı eğitime ait `top_airports.json` dosyasını yazar. `temporal_v3` ana modeli A stratejisiyle çalışır. B yalnız doğrulama kontrolüdür. Modelin `probability[1]` alanı pozitif sınıfın sıralama skorudur. Sınıf ağırlıklı eğitim nedeniyle doğrudan kalibre edilmiş olasılık gibi kullanılmamalıdır. Uyarı kararı `prediction` sütunundadır. `validation_f1_optimum` akışta uygulanmaz. Eğitimdeki grupları korumak için dizileri akış verisinden tekrar hesaplamayın. Önceki model ve demo dosyaları bu çiftle karıştırılmamalıdır.
+
 ## Diğer Aşamalar İçin Hızlı Kullanım Örnekleri
 
 ```python
 # Aşama 3 (Structured Streaming + Aşama 2 Model Entegrasyonu):
-# ÖNEMLİ: models/best_delay_model; ORIGIN_GRP ve DEST_GRP'nin yanı sıra OpenFlights
+# ÖNEMLİ: models/temporal/best_delay_model; ORIGIN_GRP ve DEST_GRP'nin yanı sıra OpenFlights
 # koordinat sütunlarını da (ORIGIN_LAT, ORIGIN_LON, DEST_LAT, DEST_LON) bekler.
 # - Producer doğrudan `flights_ml.parquet` üzerinden replay yapıyorsa koordinatlar hazırdır.
 # - Producer `flights_clean.parquet` üzerinden replay yapıyorsa aşağıdaki gibi `airports.parquet`
@@ -99,9 +103,10 @@ import json
 from pyspark.ml import PipelineModel
 from pyspark.sql import functions as F
 
-with open("models/top_airports.json", encoding="utf-8") as f:
+with open("models/temporal/top_airports.json", encoding="utf-8") as f:
     top_airports = json.load(f)
-model = PipelineModel.load("models/best_delay_model")
+model = PipelineModel.load("models/temporal/best_delay_model")
+assert model.uid == top_airports["pipeline_uid"]
 
 # Eğer akış verisinde (ör. flights_clean.parquet replay) koordinat sütunları yoksa ekle:
 airports_ref = spark.read.parquet("data/processed/airports.parquet")
@@ -119,6 +124,7 @@ dest_coords = airports_ref.select(
 #     stream_df
 #     .join(F.broadcast(origin_coords), on="ORIGIN", how="left")
 #     .join(F.broadcast(dest_coords), on="DEST", how="left")
+#     .withColumn("IS_COVID", (F.col("COVID_PERIOD") == "COVID").cast("int"))
 #     .withColumn("ORIGIN_GRP", F.when(F.col("ORIGIN").isin(top_airports["top_origins"]), F.col("ORIGIN")).otherwise("OTHER"))
 #     .withColumn("DEST_GRP", F.when(F.col("DEST").isin(top_airports["top_dests"]), F.col("DEST")).otherwise("OTHER"))
 # )

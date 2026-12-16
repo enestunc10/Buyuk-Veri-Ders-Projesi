@@ -27,8 +27,8 @@ AIRPORTS_PARQUET = PROCESSED_DIR / "airports.parquet"
 AIRLINES_PARQUET = PROCESSED_DIR / "airlines.parquet"
 
 # --- Aşama 2 Model Kayıt Yolları ---
-BEST_MODEL_DIR = MODELS_DIR / "best_delay_model"
-TOP_AIRPORTS_JSON = MODELS_DIR / "top_airports.json"
+BEST_MODEL_DIR = MODELS_DIR / "temporal" / "best_delay_model"
+TOP_AIRPORTS_JSON = MODELS_DIR / "temporal" / "top_airports.json"
 
 # --- Domain ve Akademik Deney Sabitleri ---
 DELAY_THRESHOLD_MIN = 15.0   # FAA / US BTS resmi rötar eşiği (dk)
@@ -38,9 +38,13 @@ CRITICAL_DELAY_MIN = 60.0    # Aşama 3 streaming alarm eşiğiyle ortak kritik 
 COVID_START_DATE = "2020-03-01"
 COVID_END_DATE = "2021-12-31"
 
-# Zamansal doğrulama (Temporal Train/Test Split)
-TRAIN_MAX_YEAR = 2022        # 2019 - 2022 arası eğitim aday yılları
-TEST_YEAR = 2023             # 2023 tamamen geleceğe dönük test seti
+# Seçim tamamlandıktan sonra doğrulama yılı da son eğitime katılır.
+FIRST_YEAR = 2019
+VALIDATION_YEAR = 2022
+TRAIN_MAX_YEAR = VALIDATION_YEAR
+TEST_YEAR = 2023
+TEST_END_DATE = "2023-08-31"
+DEMO_FRACTION = 0.02
 RANDOM_SEED = 42
 
 # --- Sütun Grupları (BTS 2019-2023 flights_sample_3m.csv) ---

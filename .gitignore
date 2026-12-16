@@ -21,6 +21,9 @@ spark-warehouse/
 metastore_db/
 derby.log
 tools/hadoop/
+outputs/demo/
+outputs/notebooks/
+outputs/archive/before_pyspark_run/
 
 # İşletim sistemi & IDE
 .DS_Store

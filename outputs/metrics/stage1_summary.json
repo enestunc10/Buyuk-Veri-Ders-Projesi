@@ -1,16 +1,80 @@
 {
+  "mode": "full",
+  "sample_fraction": 1.0,
   "raw_row_count": 3000000,
   "clean_row_count": 3000000,
   "ml_row_count": 2913802,
-  "csv_size_mb": 585.69,
-  "parquet_size_mb": 72.46,
-  "csv_load_sec": 5.81,
-  "parquet_load_sec": 0.44,
+  "source_start": "2019-01-01",
+  "source_end": "2023-08-31",
+  "csv_size_mib": 585.69,
+  "parquet_size_mib": 72.46,
+  "aggregate_query_benchmark": {
+    "CSV": {
+      "seconds": [
+        0.989552699998967,
+        0.9308636999994633,
+        0.9115769,
+        0.8946892000003572
+      ],
+      "mean_sec": 0.9316706249996969,
+      "median_sec": 0.9212202999997317
+    },
+    "Parquet": {
+      "seconds": [
+        0.47303029999966384,
+        0.36203589999968244,
+        0.33872559999872465,
+        0.33173830000123417
+      ],
+      "mean_sec": 0.3763825249998263,
+      "median_sec": 0.35038074999920354
+    }
+  },
   "yearly_weighted_delay_rate_pct": {
     "2019": 19.03,
     "2020": 9.8,
     "2021": 17.24,
     "2022": 21.04,
     "2023": 23.03
+  },
+  "jan_aug": [
+    {
+      "Year": 2019,
+      "Jan_Aug_Count": 492777,
+      "Jan_Aug_Delayed": 100432,
+      "Jan_Aug_Rate": 20.3808
+    },
+    {
+      "Year": 2020,
+      "Jan_Aug_Count": 307067,
+      "Jan_Aug_Delayed": 31814,
+      "Jan_Aug_Rate": 10.3606
+    },
+    {
+      "Year": 2021,
+      "Jan_Aug_Count": 378554,
+      "Jan_Aug_Delayed": 65153,
+      "Jan_Aug_Rate": 17.211
+    },
+    {
+      "Year": 2022,
+      "Jan_Aug_Count": 444607,
+      "Jan_Aug_Delayed": 97109,
+      "Jan_Aug_Rate": 21.8415
+    },
+    {
+      "Year": 2023,
+      "Jan_Aug_Count": 454413,
+      "Jan_Aug_Delayed": 104659,
+      "Jan_Aug_Rate": 23.0317
+    }
+  ],
+  "execution": {
+    "engine": "Apache Spark 3.5.10",
+    "driver": "PySpark 3.5.10, Python 3.11.3, local[*] (8 cores)",
+    "java": "17.0.12",
+    "notebook_executed": true,
+    "kernel": "ipykernel.inprocess",
+    "transport": "Local batch I/O for Py4J and Spark workers (no Jupyter TCP server)"
   }
 }

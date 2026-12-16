@@ -77,8 +77,10 @@ def main() -> None:
                 GBTClassifier(featuresCol="features", labelCol="label", maxIter=5, maxDepth=2, seed=42),
             ])
             model = pipe.fit(sample_df)
-            preds = model.transform(sample_df).select("AIRLINE_CODE", "label", "prediction").count()
-            print(f"[OK] Spark MLlib Pipeline (GBTClassifier) çalıştı: {preds} tahmin")
+            preds = model.transform(sample_df).select("prediction").collect()
+            if len(preds) != read_back or any(r.prediction not in (0.0, 1.0) for r in preds):
+                raise ValueError("GBT testinde eksik veya geçersiz tahmin var.")
+            print(f"[OK] Spark MLlib Pipeline (GBTClassifier) çalıştı: {len(preds)} tahmin")
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
