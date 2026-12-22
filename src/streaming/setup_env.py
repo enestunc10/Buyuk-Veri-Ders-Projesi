@@ -167,7 +167,7 @@ def present(options=()):
                     display_name="YMH421 Spark", language="python")
         (folder / "kernel.json").write_text(json.dumps(spec), encoding="utf-8")
         subprocess.run([sys.executable, "-m", "jupyterlab", "--ServerApp.ip=127.0.0.1",
-                        f"--ServerApp.default_url=/lab/tree/{NOTEBOOK}", *options],
+                        f"--LabApp.default_url=/lab/tree/{NOTEBOOK}", *options],
                        cwd=PROJECT_ROOT, env=dict(environment, JUPYTER_PATH=root))
 
 
