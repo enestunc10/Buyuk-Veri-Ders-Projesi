@@ -17,7 +17,7 @@ from src.streaming.experiments import invariance
 from src.streaming.live import read_pulse
 from src.streaming.scorecard import BINS, Scorecard, roc_auc
 from src.streaming.settings import BOOTSTRAP, JDK_DIR, STREAM_MODELS_DIR
-from src.streaming.show import accounting, focus_table, watch_fault, watch_storm
+from src.streaming.show import accounting, airport_table, flight_story, focus_table, known_before, watch_fault, watch_storm
 from src.streaming.sinks import BatchState, WindowSink, closing_lags
 
 TRAINED = (STREAM_MODELS_DIR / "reference.json").exists() and JDK_DIR.exists()
@@ -108,7 +108,50 @@ class NotebookTableTests(unittest.TestCase):
             with redirect_stdout(said):
                 watch(ended, what)
             self.assertIn("Akış bitti", said.getvalue())
-            self.assertIn("8.3", said.getvalue())
+            self.assertIn("üstteki hücre", said.getvalue())
+
+    def test_an_experiment_waits_until_the_usual_state_is_learned(self):
+        states, asked = iter(["muayene", "muayene", "sağlıklı"]), []
+
+        def state(name):
+            asked.append(next(states))
+            return {"state": asked[-1]}
+
+        def nothing_near(center):
+            self.assertEqual(asked[-1], "sağlıklı")
+            return 0
+
+        run = SimpleNamespace(replay=SimpleNamespace(finished=False), lab=SimpleNamespace(storm=nothing_near),
+                              hub=SimpleNamespace(get=state), check=lambda: None, done=False)
+        with patch("src.streaming.show.time.sleep"), redirect_stdout(io.StringIO()):
+            watch_storm(run, "DFW")
+        self.assertEqual(asked, ["muayene", "muayene", "sağlıklı"])
+
+    def test_story_of_a_late_flight_is_told_in_plain_words(self):
+        with redirect_stdout(io.StringIO()):
+            story = flight_story("2023-01-11", "ATL")
+        self.assertIn("tahmin yapılır", story["ne oldu"].tolist()[0])
+        self.assertEqual(story["ne oldu"].tolist()[-1].split(",")[0], "indi")
+        self.assertTrue(any("hâlâ yerde" in said for said in story["ne oldu"]))
+        self.assertEqual(story["saat"].tolist(), sorted(story["saat"]))
+
+    def test_airport_table_waits_until_there_is_something_to_show(self):
+        window = pd.DataFrame(dict(
+            airport=["DFW", "ATL", "ORD", "DEN", "JFK"], window_end=["18:00"] * 5, departures=[12, 9, 8, 7, 5],
+            mean_delay=[84.6, 71.0, 60.2, 44.0, 12.5], critical=[7, 5, 3, 2, 0]))
+        answers = iter([window[:0], window[:1], window[:1], window, window])
+        sink = SimpleNamespace(table=lambda count: next(answers))
+        run = SimpleNamespace(sinks={"pencere": sink}, check=lambda: None, done=False)
+        with patch("src.streaming.show.time.sleep"):
+            table = airport_table(run)
+        self.assertEqual(len(table), 5)
+        self.assertEqual(table.iloc[0].tolist(), ["DFW", 12, 85, 7])
+
+    def test_known_delays_are_counted_out_of_a_hundred(self):
+        card = {"donmus": {"recall": 0.0398}, "canli": {"recall": 0.6305}}
+        table = known_before(SimpleNamespace(report=lambda: {"karne": card}))
+        self.assertEqual(table.iloc[0].tolist(), [4, 63])
+        self.assertEqual(table.shape, (2, 2))
 
     def test_focus_table_keeps_only_real_changes(self):
         start = int(pd.Timestamp("2023-05-23 13:00").timestamp())

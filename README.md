@@ -27,7 +27,7 @@ Proje hedefi `ARR_DELAY > 15`. 2.913.802 ölçümden 515.289'u pozitiftir. Tam 1
 | :--- | :--- | :--- | :--- |
 | **Aşama 1** | Veri Ön İşleme & MapReduce | PySpark DataFrame + RDD (`map`, `flatMap`, `reduceByKey`) | `notebooks/01_preprocessing_and_mapreduce.ipynb`, `data/processed/*.parquet` |
 | **Aşama 2** | Makine Öğrenmesi (15 dakikayı aşan Rötar Tahmini ve Dönem Analizi) | Spark MLlib (`Pipeline`, `LogisticRegression`, `DecisionTree`, `RandomForest`, `GBT`) | `notebooks/02_mllib_delay_prediction.ipynb`, `models/temporal/best_delay_model` |
-| **Aşama 3** | Gerçek Zamanlı Veri Akışı: Rötar Salgını | Spark Structured Streaming + Apache Kafka | `notebooks/03_structured_streaming_rotar_salgini.ipynb`, `models/streaming/`, `data/processed/stream_*.parquet` |
+| **Aşama 3** | Gerçek Zamanlı Veri Akışı: Rötar Salgını | Spark Structured Streaming + Apache Kafka | `notebooks/03_structured_streaming_rotar_salgini.ipynb` (kısa sunum), `notebooks/03b_rotar_salgini_ayrintilar.ipynb`, `models/streaming/`, `data/processed/stream_*.parquet` |
 | **Aşama 4** | Veri Sorgulama ve Analizi | Spark SQL (`Temp View`, 5+ anlamlı sorgu) | `notebooks/04_spark_sql.ipynb` ve `outputs/04/` |
 | **Aşama 5** | Graf Tabanlı Veri İşleme | GraphFrames (`PageRank`, `Degree`, `ShortestPaths`) | `notebooks/05_graphframes.ipynb` ve `outputs/05/` |
 
@@ -165,6 +165,21 @@ Kayıtlı model, Parquet tabloları, demo ve çalıştırılmış defterler Git 
 
 ## 5. Aşama 3 · Rötar Salgını
 
+Uçak rötarlarını canlı izleyen bir sistem. Kriz çıkınca rötarın nereden başladığını da bulur.
+
+1. **Python** 2023'ün gerçek uçuşlarını yaşandığı sırayla gönderir.
+2. **Kafka** mesajları sıraya koyar. Spark dursa bile hiçbiri kaybolmaz.
+3. **Spark** her havalimanının rötarını 15 dakikada bir hesaplar.
+4. **Harita** rötarın çok olduğu yeri kızartır ve alarm verir.
+
+İki algoritma var. Uçuşun gecikip gecikmeyeceğini **lojistik regresyon**, rötarın en çok nerede toplandığını **tarama istatistiği** söyler.
+
+![Canlı harita, 11 Ocak 2023: Amerika'da uçuşların durdurulduğu gün](outputs/figures/stage3_sade.jpg)
+
+Sunum [kısa defterden](notebooks/03_structured_streaming_rotar_salgini.ipynb) yapılır. Formüller, sınavlar ve çökme deneyi [ayrıntı defterindedir](notebooks/03b_rotar_salgini_ayrintilar.ipynb). Haritadaki **Ayrıntılar** düğmesi bütün göstergeleri açar.
+
+### Ayrıntılar
+
 Gerçek 2023 uçuşları olay sırasıyla Kafka'ya yayımlanır. Spark Structured Streaming her havalimanının, şirketin ve ülkenin **ateşini** (gözlenen / beklenen rötar) ve **R sayısını** 15 dakikada bir hesaplar. Her uçuş, kalkışından bir saat önceki canlı bilgi ile Aşama 2'nin donmuş modeli birleştirilerek puanlanır. Kriz çıkınca sistem kaynağını (**sıfırıncı hasta**) arar, akışın kendisi bozulursa kök nedenini söyler.
 
 ```text
@@ -192,7 +207,7 @@ Alarm "salgın var" der, teşhis **nereden çıktığını** söyler. İki hasta
 
 Panodaki düğmelerle çalışan akışa canlı arıza verilebilir veya haritada seçilen yerde kurgusal bir fırtına çıkarılabilir. Sistem hangisinin seçildiğini bilmez.
 
-![Deney masası: haritada Dallas'ta kurgusal fırtına (gri), sistemin bulduğu odak (halka) ve aynı anda verilen mesaj selinin teşhisi](outputs/figures/stage3_lab.jpg)
+![Deney masası: haritada Dallas'ta kurgusal fırtına (gri), sistemin bulduğu odak (halka) ve aynı anda verilen disk arızasının teşhisi](outputs/figures/stage3_lab.jpg)
 
 | Sınav | Sonuç |
 |---|---|
@@ -203,7 +218,7 @@ Panodaki düğmelerle çalışan akışa canlı arıza verilebilir veya haritada
 
 11 Ocak'ta "sorun ülke çapında" teşhisi alarmla aynı anda, durdurma emrinden 50 dakika önce kesinleşti. 18 Nisan'da kaynağın Southwest olduğu, FAA duyurusundan 26 dakika önce belli oldu.
 
-Teşhis bir ilişkidir, kanıtlanmış neden değildir. Doktorun kuralları 23 Mayıs 2023'te ayarlandı, sınav başka iki günde yapıldı. Arızalar bilinen beş türdendi, gerçek arızalar daha karışık olabilir. Arıza verilmediği hâlde bir kez "Spark ilerlemiyor" dedi. O sırada bilgisayar pildeydi ve Spark gerçekten 12 saniye durmuştu. Ayrıntılar: [sunum defteri](notebooks/03_structured_streaming_rotar_salgini.ipynb) §8, [ölçümler](outputs/metrics/stage3_diagnosis.json).
+Teşhis bir ilişkidir, kanıtlanmış neden değildir. Doktorun kuralları 23 Mayıs 2023'te ayarlandı, sınav başka iki günde yapıldı. Arızalar bilinen beş türdendi, gerçek arızalar daha karışık olabilir. Arıza verilmediği hâlde bir kez "Spark ilerlemiyor" dedi. O sırada bilgisayar pildeydi ve Spark gerçekten 12 saniye durmuştu. Ayrıntılar: [ayrıntı defteri](notebooks/03b_rotar_salgini_ayrintilar.ipynb) §8, [ölçümler](outputs/metrics/stage3_diagnosis.json).
 
 ### Kurulum ve sunum
 
@@ -277,7 +292,10 @@ Repoyu `git clone` ettikten sonra Drive üzerinden paylaşılan büyük dosyalar
 │   ├── 00_asama_3_teknik_savunma.ipynb
 │   ├── 01_preprocessing_and_mapreduce.ipynb
 │   ├── 02_mllib_delay_prediction.ipynb
-│   └── 03_structured_streaming_rotar_salgini.ipynb
+│   ├── 03_structured_streaming_rotar_salgini.ipynb   # Aşama 3'ün kısa sunum defteri
+│   ├── 03b_rotar_salgini_ayrintilar.ipynb            # Aşama 3'ün ayrıntıları
+│   ├── 04_spark_sql.ipynb
+│   └── 05_graphframes.ipynb
 ├── outputs/
 │   ├── figures/                      # Rapor ve sunum için grafikler
 │   └── metrics/                      # Deney ve model metrik özetleri

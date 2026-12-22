@@ -1,13 +1,16 @@
 """Defterde kullanılan küçük gösterim yardımcıları."""
 
 import inspect
+import json
 import re
 import time
 
 import pandas as pd
 
+from src.config import METRICS_DIR
 from src.streaming.alarms import DECISION_SECONDS
 from src.streaming.doctor import Number
+from src.streaming.events import load_flights, to_events
 
 OPERATORS = {
     "MicroBatchScan": "Kafka'dan yeni mesajları oku",
@@ -31,6 +34,50 @@ def source(function):
     return Code(inspect.getsource(function), language="python")
 
 
+# --- Kısa sunum defteri ---
+def flight_story(day="2023-01-11", airport="ATL"):
+    """Gerçek bir rötarlı uçuşun Kafka'ya gönderilen mesajları, düz Türkçeyle."""
+    flights = load_flights(day, day)
+    flight = flights[(flights.ORIGIN == airport) & (flights.DEP_DELAY > 60) & (flights.ARR_DELAY > 60)].iloc[[0]]
+    told = {
+        "PLAN": "kalkışa 1 saat var, tahmin yapılır",
+        "ROTAR": "kalkış saati geçti, uçak hâlâ yerde",
+        "KALKTI": "kalktı, {:.0f} dakika geç",
+        "VARIS_ROTARI": "varış saati geçti, uçak hâlâ inmedi",
+        "INDI": "indi, {:.0f} dakika geç",
+    }
+    messages = to_events(flight)
+    print(f"{flight.ORIGIN.iloc[0]} → {flight.DEST.iloc[0]}")
+    return pd.DataFrame({"saat": pd.to_datetime(messages.EVENT_TIME, unit="ms").dt.strftime("%H:%M"),
+                         "ne oldu": [told[event].format(delay) for event, delay in zip(messages.EVENT, messages.DELAY)]})
+
+
+def airport_table(run, count=8):
+    """Son 60 dakikada havalimanı başına ortalama gecikme ve 60 dakikayı aşan kalkışlar. Tablo dolana kadar bekler."""
+    names = {
+        "airport": "havalimanı",
+        "departures": "kalkan uçak",
+        "mean_delay": "ortalama gecikme (dk)",
+        "critical": "60 dakikayı aşan",
+    }
+    window = run.sinks["pencere"]
+    _wait(run, lambda: len(window.table(count)) >= 5, 60)
+    return window.table(count)[list(names)].rename(columns=names).round(0).astype({names["mean_delay"]: int})
+
+
+def known_before(run):
+    """100 rötardan kaçını uçak kalkmadan önce bildik? İzlenen gün akıştan, sekiz ay kayıtlı ölçümden gelir."""
+    today = run.report()["karne"]
+    months = json.loads((METRICS_DIR / "stage3_metrics.json").read_text(encoding="utf-8"))["test"]
+    pairs = {
+        "az önce izlediğimiz gün": (today["donmus"], today["canli"]),
+        f"sekiz ay, {months['rows'] // 1000} bin uçuş": (months["decisions"]["frozen"], months["decisions"]["live_same_alerts"]),
+    }
+    table = {name: [round(100 * model["recall"]) for model in pair] for name, pair in pairs.items()}
+    return pd.DataFrame(table, index=["yalnız tarifeye bakan model", "canlı model"]).T
+
+
+# --- Ayrıntı defteri ---
 def query_table(run):
     """Dört sorgunun son yığını."""
     rows = []
@@ -103,16 +150,18 @@ def _wait(run, question, seconds):
     return None, time.monotonic() - began
 
 
-def _ended(run):
-    """Akış bittiyse deney yapılamaz. Ne yapılacağını söyle."""
+def _ready(run, seconds=30):
+    """Deney, akış sürerken ve sistem olağan hâlini öğrendikten sonra yapılabilir."""
     if run.replay is None or run.replay.finished:
-        print("Akış bitti. Deney için 8.3'ün ilk hücresini yeniden çalıştırın, ardından bu hücreye üç dakika içinde gelin.")
-        return True
+        print("Akış bitti. Önce üstteki hücreyi yeniden çalıştırın, akış sürerken bu hücreye gelin.")
+        return False
+    _wait(run, lambda: (run.hub.get("teshis") or {}).get("state", "muayene") != "muayene", seconds)
+    return True
 
 
 def watch_storm(run, center, seconds=60):
     """Kurgusal fırtınayı başlat ve sistemin yerini bulmasını izle."""
-    if _ended(run):
+    if not _ready(run):
         return
     flights = run.lab.storm(center)
     if not flights:
@@ -129,12 +178,12 @@ def watch_storm(run, center, seconds=60):
         return print(f"{took:.0f} saniyede kesin bir odak bulunamadı. Bu bölgede az uçuş olabilir.")
     inside, outside = Number(focus["inside"]), Number(focus["outside"])
     print(f"{took:.0f} saniye sonra sistemin yanıtı: {', '.join(focus['members'][:4])} çevresi. "
-          f"Orada beklenenin {inside:.1f} katı, ülkenin kalanında {outside:.1f} katı aksama var.")
+          f"Orada rötar normalin {inside:.1f} katı, ülkenin kalanında {outside:.1f} katı.")
 
 
 def watch_fault(run, name, seconds=40):
     """Arızayı ver ve doktorun teşhisini bekle."""
-    if _ended(run):
+    if not _ready(run):
         return
     already = len(run.doctor.log) + bool(run.doctor.episode)
     if not run.lab.fault(name):

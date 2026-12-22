@@ -194,7 +194,7 @@ Panodan çalışan akışa beş arızadan biri verilebilir veya haritada seçile
 
 ## 8. Sunum
 
-`notebooks/03_structured_streaming_rotar_salgini.ipynb` baştan sona canlı çalışır. Senaryo 11 Ocak 2023, ikinci örnek gün 18 Nisan 2023 (Southwest arızası). Defterin içinde açılan pano internetsiz çalışır: ABD haritası, R sayısı, kalkıştan önce yakalanan rötarların yarışı, alarmlar ve akış sağlığı. Ayrıca soru–cevap biçiminde bir teknik savunma defteri hazırlanır.
+`notebooks/03_structured_streaming_rotar_salgini.ipynb` kısa sunum defteridir ve baştan sona canlı çalışır. Formüller, sınavlar ve çökme deneyi `notebooks/03b_rotar_salgini_ayrintilar.ipynb` ek defterindedir. Senaryo 11 Ocak 2023, ikinci örnek gün 18 Nisan 2023 (Southwest arızası). Defterin içinde açılan pano internetsiz çalışır. Sade görünümle açılır: ABD haritası, rötarın normale oranı, alarm ve sistemin durumu. **Ayrıntılar** düğmesi R sayısını, kalkıştan önce yakalanan rötarların yarışını, alarm günlüğünü ve akış sağlığını gösterir. Ayrıca soru–cevap biçiminde bir teknik savunma defteri hazırlanır.
 
 **Deney.** Üçüncü senaryo, 23 Mayıs 2023, sakin bir gündür. Sınıf haritada bir yer ve bir arıza seçer, sistem ikisini de kendi bulur.
 
@@ -206,7 +206,7 @@ Panodan çalışan akışa beş arızadan biri verilebilir veya haritada seçile
 |---|---|
 | `src/streaming/` | Olaylar, üretici, Kafka başlatıcı, motor, Spark sorguları, eğitim, teşhis (`focus`, `doctor`, `lab`), pano |
 | `data/sunum/` | Canlı gösterimin küçük veri ve model paketi |
-| `notebooks/` | Aşama 3 defteri ve savunma defteri |
+| `notebooks/` | Kısa sunum defteri, ayrıntı defteri ve savunma defteri |
 | `tests/` | Olay, motor, akış ve çökme testleri |
 | `docker-compose.yml` | Kafka |
 | `outputs/metrics/stage3_*.json`, `outputs/figures/stage3_*` | Sonuçlar |

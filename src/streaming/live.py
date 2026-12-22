@@ -41,9 +41,9 @@ class Scenario:
 
 
 SCENARIOS = {
-    "faa": Scenario("11 Ocak 2023 · FAA NOTAM arızası", "2023-01-11 08:00", "2023-01-11 20:00"),
-    "southwest": Scenario("18 Nisan 2023 · Southwest arızası", "2023-04-18 10:00", "2023-04-18 20:00"),
-    "sakin": Scenario("23 Mayıs 2023 · sakin bir salı", "2023-05-23 13:00", "2023-05-24 02:00"),
+    "faa": Scenario("11 Ocak 2023 · uçuşların durduğu gün", "2023-01-11 08:00", "2023-01-11 20:00"),
+    "southwest": Scenario("18 Nisan 2023 · Southwest'in durduğu gün", "2023-04-18 10:00", "2023-04-18 20:00"),
+    "sakin": Scenario("23 Mayıs 2023 · sakin bir gün", "2023-05-23 13:00", "2023-05-24 02:00"),
     "2023": Scenario("Ocak–Ağustos 2023 · tamamı", "2022-12-31 12:00", "2023-09-02 00:00"),
 }
 

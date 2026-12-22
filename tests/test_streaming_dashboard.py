@@ -26,6 +26,13 @@ class FakeLab:
         return 17
 
 
+class PageTests(unittest.TestCase):
+    def test_page_opens_in_the_plain_view(self):
+        page = (dashboard.HERE / "dashboard.html").read_text(encoding="utf-8")
+        self.assertIn('<body class="sade">', page)
+        self.assertIn('id="more"', page)
+
+
 class ServerTests(unittest.TestCase):
     def setUp(self):
         self.run = SimpleNamespace(hub=Hub(), lab=FakeLab())

@@ -92,6 +92,13 @@ td i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margi
 
 #tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; padding: 6px 9px; border-radius: 3px; font-size: 13px; display: none; z-index: 5; max-width: 270px; }
 #offline { position: absolute; left: 20px; top: 8px; background: var(--ink); color: #fff; padding: 6px 10px; border-radius: 3px; display: none; }
+/* Sade görünüm: harita, tek sayı, tek grafik. Gerisi "Ayrıntılar" düğmesinin arkasında */
+.sade .full, .sade #tables, .sade #race-note, body:not(.sade) .plain { display: none; }
+.sade #clock small { display: none; }
+.sade #verdict { font-size: 30px; }
+.sade .reading strong { font-size: 60px; }
+.sade #readings { padding-top: 6px; }
+.sade #storm { order: -1; margin-right: 14px; }
 @media (max-width: 1180px) {  /* defterin içindeki çerçeve */
   main { grid-template-columns: minmax(0, 1fr) 320px; } #tables { gap: 18px; grid-template-columns: 1fr 1fr 1.3fr 1.35fr; }
   #verdict { font-size: 22px; } .reading strong { font-size: 42px; } td + td, th + th { padding-left: 10px; }
@@ -103,15 +110,16 @@ td i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margi
 }
 </style>
 </head>
-<body>
+<body class="sade">
 <header>
   <h1>Rötar Salgını</h1><span id="scenario"></span>
   <div id="clock" aria-live="off"></div>
+  <button id="more" type="button">Ayrıntılar</button>
 </header>
 <main>
   <section id="scene">
     <div id="network" class="finding" aria-live="polite">
-      <div><span>Sıfırıncı hasta</span><strong id="focus-name">Aranıyor</strong></div><p id="focus-why"></p>
+      <div><span class="full">Sıfırıncı hasta</span><span class="plain">Rötarın kaynağı</span><strong id="focus-name">Aranıyor</strong></div><p id="focus-why"></p>
     </div>
     <div id="chart" aria-label="Havalimanlarının ateşi">
       <svg id="map" viewBox="0 0 975 610" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
@@ -123,11 +131,12 @@ td i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margi
   <section id="readings">
     <div>
       <div id="verdict">Akış bekleniyor</div>
-      <div class="reading"><strong id="r">–</strong><span id="r-note">R sayısı</span></div>
+      <div class="reading full"><strong id="r">–</strong><span id="r-note">R sayısı</span></div>
+      <div class="reading plain"><span>Normalin</span><strong id="times">–</strong></div>
     </div>
-    <figure><figcaption><span>R sayısı, son 2 saat</span><span>1'in üstünde büyür</span></figcaption><svg id="r-plot"></svg></figure>
-    <figure><figcaption><span>Ülkenin ateşi, son 1 saat</span><b id="fever-now"></b></figcaption><svg id="fever-plot"></svg></figure>
-    <figure><figcaption><span id="race-title"></span><b id="race-n"></b></figcaption><svg id="race-plot"></svg></figure>
+    <figure class="full"><figcaption><span>R sayısı, son 2 saat</span><span>1'in üstünde büyür</span></figcaption><svg id="r-plot"></svg></figure>
+    <figure><figcaption><span class="full">Ülkenin ateşi, son 1 saat</span><span class="plain">Rötar, gün boyunca</span><b id="fever-now" class="full"></b></figcaption><svg id="fever-plot"></svg></figure>
+    <figure class="full"><figcaption><span id="race-title"></span><b id="race-n"></b></figcaption><svg id="race-plot"></svg></figure>
     <p id="race-note"></p>
   </section>
 </main>
@@ -138,7 +147,7 @@ td i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margi
   <div><h2>Alarm günlüğü</h2><ul id="log"></ul></div>
 </section>
 <section id="stream" class="finding" aria-live="polite">
-  <div><span>Akışın sağlığı</span><strong id="doctor-name">Bekleniyor</strong><div id="lab"></div></div><p id="doctor-why"></p>
+  <div><span class="full">Akışın sağlığı</span><span class="plain">Sistem</span><strong id="doctor-name">Bekleniyor</strong><div id="lab"></div></div><p id="doctor-why"></p>
 </section>
 <section id="pipeline" aria-label="Verinin yolu"></section>
 <div id="tip"></div>
@@ -157,17 +166,18 @@ const day = ms => new Date(ms).toLocaleDateString("tr-TR", { timeZone: "UTC", da
 const NEW_YORK = new Intl.DateTimeFormat("tr-TR", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" });
 const airlineName = c => META.airlines[c] || c;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const simple = () => document.body.classList.contains("sade");
+const say = (plain, full) => simple() ? plain : full;
 const state = { sim: META.start, at: performance.now(), speed: 0, airports: new Map(), flights: [], hot: new Map() };
 
 $("scenario").textContent = META.title;
 $("race-title").textContent = LONG ? "Tahmin yarışı, ROC-AUC" : "Kalkıştan önce yakalanan rötar";
-$("race-note").textContent = "Uçuşlar indikçe tahminler sonuçlarıyla karşılaştırılacak.";
 const legend = ["normal", "1,25 kat", "2 kat", "3 kat", "5 kat ve üstü"].map((t, i) =>
   `<circle cx="868" cy="${392 + i * 19}" r="5.5" fill="${LEVELS[i][1]}"/><text x="880" y="${396 + i * 19}">${t}</text>`).join("");
 $("map").innerHTML = `<path d="${META.map.graticule}" fill="none" stroke="${css("--graticule")}"/>`
   + `<path d="${META.map.land}" fill="${css("--land")}" stroke="${css("--coast")}"/>`
   + `<path d="${META.map.states}" fill="none" stroke="${css("--border")}"/>`
-  + `<text x="850" y="372">Ateş, beklenene göre</text>${legend}`
+  + `<text id="legend" x="850" y="372"></text>${legend}`
   + `<path d="M860,488L876,488" stroke="${css("--fever-2")}" stroke-width="2"/><text x="880" y="492">rötarlı uçak</text>`;
 
 // --- Harita ---
@@ -269,11 +279,16 @@ function drawPlot(id) {
   const step = LONG ? null : 3 * 36e5;
   if (step) for (let t = Math.ceil(META.start / step) * step; t <= META.end; t += step) out += `<text x="${X(t)}" y="${H - 2}" text-anchor="middle">${hour(t)}</text>`;
   else for (let m = new Date(META.start); m < META.end; m.setUTCMonth(m.getUTCMonth() + 1, 1)) if (m > META.start) out += `<text x="${X(+m)}" y="${H - 2}" text-anchor="middle">${new Date(m).toLocaleDateString("tr-TR", { timeZone: "UTC", month: "short" })}</text>`;
-  if (o.band && data.length) out += `<path d="${path(o.band[1])}${data.slice().reverse().map(d => "L" + X(d.t).toFixed(1) + "," + Y(d[o.band[0]]).toFixed(1)).join("")}Z" fill="${css(o.lines[0].color)}" opacity=".13"/>`;
+  if (o.band && data.length && !simple()) out += `<path d="${path(o.band[1])}${data.slice().reverse().map(d => "L" + X(d.t).toFixed(1) + "," + Y(d[o.band[0]]).toFixed(1)).join("")}Z" fill="${css(o.lines[0].color)}" opacity=".13"/>`;
   if (o.ref) out += `<line x1="${left}" x2="${W - right}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="${css("--quiet")}" stroke-width="1.5" stroke-dasharray="6 4"/>` + (o.refText === "1" ? "" : `<text x="${W - right + 5}" y="${Y(o.ref) + 4}">${o.refText}</text>`);
   if (id !== "race-plot") for (const n of META.notes) {
     out += `<rect x="${X(n.from)}" y="8" width="${X(n.to) - X(n.from)}" height="${H - 24}" fill="${css("--quiet")}" opacity=".16"/>`;
-    if (id === "r-plot") out += `<text x="${X(n.to) + 5}" y="17">${n.text}</text>`;
+    if (id === say("fever-plot", "r-plot")) out += `<text x="${X(n.to) + 5}" y="17">${say("uçuşlar durduruldu", n.text)}</text>`;
+  }
+  const alarm = id === "fever-plot" && simple() && (state.alarms || []).find(a => a.key === "U");
+  if (alarm) {
+    const x = X((alarm.start + META.decision) * 1000), color = css("--fever-3");
+    out += `<line x1="${x}" x2="${x}" y1="8" y2="${H - 16}" stroke="${color}" stroke-width="2"/><text class="alarm" x="${x - 6}" y="34" text-anchor="end">alarm ${hour((alarm.start + META.decision) * 1000)}</text>`;
   }
   const last = data[data.length - 1], floor = Y(low) - 5;
   const near = last && o.lines.length > 1 && Math.abs(Y(last.live) - Y(last.frozen)) < 14;
@@ -286,7 +301,7 @@ function drawPlot(id) {
       if (l.name) out += `<text class="end" x="${X(last.t) + 8}" y="${y + 4}">${l.name} ${o.percent ? "%" + int(100 * last[l.key]) : num(last[l.key], 2)}</text>`;
     }
   }
-  el.innerHTML = `<style>text{font:12px Bahnschrift,"DIN Alternate",sans-serif;fill:${css("--quiet")}} .end{fill:${css("--ink")};font-size:13px}</style>${out}<g class="hair"></g>`;
+  el.innerHTML = `<style>text{font:12px Bahnschrift,"DIN Alternate",sans-serif;fill:${css("--quiet")}} .end{fill:${css("--ink")};font-size:13px} .alarm{fill:${css("--fever-3")};font-size:14px;font-weight:600}</style>${out}<g class="hair"></g>`;
   el.onmousemove = e => {
     if (!data.length) return;
     const t = META.start + (e.offsetX - left) / (W - left - right) * (META.end - META.start);
@@ -324,7 +339,8 @@ async function send(order) {
 function hint(text) { $("hint").textContent = text; $("hint").style.display = text ? "block" : "none"; }
 function stormMode(on) { state.storm = on; $("chart").classList.toggle("storm", on); $("storm").classList.toggle("on", on); hint(on ? "Fırtınanın merkezini haritada seçin" : ""); }
 if (Object.keys(META.faults).length) {
-  $("lab").innerHTML = "<span>Arıza ver</span>" + Object.entries(META.faults).map(([key, title]) => `<button data-fault="${key}">${title}</button>`).join("")
+  const plain = ["bozuk", "sessiz", "yavas"];  // anlatması kolay olanlar
+  $("lab").innerHTML = "<span>Arıza ver</span>" + Object.entries(META.faults).map(([key, title]) => `<button data-fault="${key}"${plain.includes(key) ? "" : ' class="full"'}>${title}</button>`).join("")
     + '<button id="storm">Haritada fırtına çıkar</button>';
   $("lab").onclick = e => { if (e.target.dataset.fault) send({ ariza: e.target.dataset.fault }); };
   $("storm").onclick = () => stormMode(!state.storm);
@@ -348,12 +364,15 @@ const handlers = {
     state.flow = d; pipeline();
   },
   ulke(list) {
+    state.country = list;
     rows["r-plot"] = rows["fever-plot"] = list.map(d => ({ ...d, t: (d.SLOT + 900) * 1000 }));
     const d = list[list.length - 1]; if (!d) return;
     const growing = d.r_lo > 1, hot = d.fever_lo > 1.3;
-    const text = growing && hot ? "Salgın büyüyor" : hot && d.r_hi < 1 ? "Salgın sönüyor" : hot ? "Salgın sürüyor" : growing ? "Rötar artmaya başladı" : "Ülke normal seyrediyor";
+    const text = growing && hot ? say("Rötar yayılıyor", "Salgın büyüyor") : hot && d.r_hi < 1 ? say("Rötar azalıyor", "Salgın sönüyor")
+      : hot ? say("Rötar hâlâ yüksek", "Salgın sürüyor") : growing ? "Rötar artmaya başladı" : say(d.fever < 1.3 ? "Ülke geneli normal" : "Rötar biraz yüksek", "Ülke normal seyrediyor");
     $("verdict").textContent = text; $("verdict").className = growing && hot ? "hot" : "";
     $("r").textContent = num(d.r, 2); $("r-note").textContent = `R sayısı, %90 aralık ${num(d.r_lo, 2)}–${num(d.r_hi, 2)}`;
+    $("times").textContent = num(d.fever, 1) + " katı";
     $("fever-now").textContent = `beklenenin ${num(d.fever, 1)} katı`;
     drawPlot("r-plot"); drawPlot("fever-plot");
   },
@@ -378,6 +397,7 @@ const handlers = {
   },
   ucuslar(list) { state.flights = list; },
   karne(d) {
+    state.card = d;
     const live = d.summary.canli, frozen = d.summary.donmus;
     rows["race-plot"] = d.history.filter(h => h[1] >= 40 && h[2] != null && h[3] != null).map(([t, n, frozen, live]) => ({ t, n, frozen, live }));
     $("race-n").textContent = int(live.n) + " sonuç";
@@ -386,7 +406,7 @@ const handlers = {
     drawPlot("race-plot");
   },
   gozcu(d) { state.watch = d; pipeline(); },
-  alarmlar(list) { state.alarms = list; log(); },
+  alarmlar(list) { state.alarms = list; log(); drawPlot("fever-plot"); },
   kritik(d) { state.critical = d; log(); },
   odak(d) {
     const old = state.focus || {};
@@ -396,21 +416,21 @@ const handlers = {
     const cities = [...new Set(d.members.map(c => (place(c) || [])[3]).filter(Boolean))].slice(0, 2).join(", ");
     const rest = `Ülkenin geri kalanı ${times(d.outside)}.`, guess = d.sure ? "" : "Şüpheli: ";
     const [name, why] = {
-      "yok": ["Belirgin bir odak yok", "Rötar ve iptaller havalimanlarına ve şirketlere olağan biçimde dağılıyor."],
-      "ülke": ["Tek bir odak yok, sorun ülke çapında", `En güçlü odak çıkarılsa bile ülke beklenenin ${times(d.outside)} aksıyor.`],
-      "bölge": [guess + (d.members.length > 1 ? `${cities} çevresi` : `${city}, ${d.core}`), `${d.members.slice(0, 4).join(", ")}: beklenenin ${times(d.inside)} aksıyor. ${rest}`],
-      "şirket": [guess + airlineName(d.core), `Beklenenin ${times(d.inside)} aksıyor. ${rest}`],
+      "yok": say(["Belirgin bir sorun yok", ""], ["Belirgin bir odak yok", "Rötar ve iptaller havalimanlarına ve şirketlere olağan biçimde dağılıyor."]),
+      "ülke": say(["Bütün ülke", "Rötar tek bir yerden değil, her yerden geliyor."], ["Tek bir odak yok, sorun ülke çapında", `En güçlü odak çıkarılsa bile ülke beklenenin ${times(d.outside)} aksıyor.`]),
+      "bölge": [guess + (d.members.length > 1 ? `${cities} çevresi` : `${city}, ${d.core}`), say(`Burada rötar normalin ${times(d.inside)}.`, `${d.members.slice(0, 4).join(", ")}: beklenenin ${times(d.inside)} aksıyor. ${rest}`)],
+      "şirket": [guess + airlineName(d.core), say(`Bu şirkette rötar normalin ${times(d.inside)}.`, `Beklenenin ${times(d.inside)} aksıyor. ${rest}`)],
     }[d.scope];
     $("focus-name").textContent = name; $("network").classList.toggle("ill", d.scope !== "yok" && d.sure);
-    $("focus-why").innerHTML = why + (d.waiting ? ` <b>Öneri:</b> kalkmayı bekleyen ${int(d.waiting)} uçuşun yolcularını uyarın.` : "");
+    $("focus-why").innerHTML = why + (d.waiting && !simple() ? ` <b>Öneri:</b> kalkmayı bekleyen ${int(d.waiting)} uçuşun yolcularını uyarın.` : "");
   },
   teshis(d) {
     state.doctor = d;
     const last = d.last[0], ill = d.state === "hasta";
     const [name, why] = {
-      muayene: ["Muayene ediliyor", "Akışın olağan hâli öğreniliyor."],
-      "sağlıklı": ["Akış sağlıklı", `Sekiz aday neden denetleniyor, hepsi olağan.${last ? ` Son teşhis: ${last.title}, ${int(last.seconds)} sn sürdü.` : ""}`],
-      hasta: [`Kök neden: ${d.title}`, `${d.evidence} <b>Öneri:</b> ${d.advice}`],
+      muayene: say(["Başlıyor", ""], ["Muayene ediliyor", "Akışın olağan hâli öğreniliyor."]),
+      "sağlıklı": say(["Sağlıklı", ""], ["Akış sağlıklı", `Sekiz aday neden denetleniyor, hepsi olağan.${last ? ` Son teşhis: ${last.title}, ${int(last.seconds)} sn sürdü.` : ""}`]),
+      hasta: say([`Sorunu buldu: ${d.title}`, `<b>Öneri:</b> ${d.advice.split(". ")[0].replace(/\.$/, "")}.`], [`Kök neden: ${d.title}`, `${d.evidence} <b>Öneri:</b> ${d.advice}`]),
       bitti: ["Akış bitti", "Bütün mesajlar işlendi."],
     }[d.state];
     $("doctor-name").textContent = name; $("doctor-why").innerHTML = why; $("stream").classList.toggle("ill", ill);
@@ -436,17 +456,26 @@ function log() {
 function pipeline() {
   const f = state.flow || {}, q = f.queries || {}, m = q.motor || {}, w = state.watch, bad = w ? Object.values(w.counts.quarantine).reduce((a, b) => a + b, 0) : 0;
   const read = w ? Object.values(w.counts.events).reduce((a, b) => a + b, 0) + bad : 0, doctor = state.doctor || {};
-  const items = [  // son sütun: kutunun kızaracağı kök nedenler
-    ["Üretici gönderdi", int(f.sent), ["sessiz"]], ["Kafka'da bekleyen", int(doctor.waiting), ["kafka", "sel", "dengesiz"]],
-    ["Spark okudu", int(read), []], ["Karantina", int(bad), ["bozuk"]],
+  const items = [  // üçüncü sütun: kutunun kızaracağı kök nedenler. İlk dördü sade görünümde de durur
+    [say("Python gönderdi", "Üretici gönderdi"), int(f.sent), ["sessiz"]], ["Kafka'da bekleyen", int(doctor.waiting), ["kafka", "sel", "dengesiz"]],
+    ["Spark okudu", int(read), []], [say("Bozuk mesaj", "Karantina"), int(bad), ["bozuk"]],
     ["Son yığın", m.seconds == null ? "–" : num(m.seconds, 1) + " sn", ["takildi", "hesap"]],
     ["Son yazma", f.write == null ? "–" : num(f.write, 1) + " sn", ["yavas"]],
     ["Su seviyesi", m.watermark && m.watermark > "1971" ? m.watermark.slice(11, 16) + " UTC" : "–", []],
     ["Son kesin dilim", f.engine ? (LONG ? day(f.engine) + " " : "") + hour(f.engine) + " UTC" : "–", []],
   ];
-  $("pipeline").innerHTML = items.map(([k, v, causes]) => `<div${causes.includes(doctor.cause) ? ' class="ill"' : ""}><span>${k}</span><b>${v}</b></div>`).join("");
+  const ill = causes => causes.includes(doctor.cause);
+  $("pipeline").innerHTML = items.filter(([, , causes], i) => !simple() || i < 4 || ill(causes)).map(([k, v, causes]) => `<div${ill(causes) ? ' class="ill"' : ""}><span>${k}</span><b>${v}</b></div>`).join("");
 }
-resize(); pipeline(); log(); requestAnimationFrame(frame);
+function translate() {  // görünüm değişince son bilgileri öteki dille yeniden yaz
+  $("more").textContent = say("Ayrıntılar", "Sade görünüm");
+  $("legend").textContent = say("Rötar, normale göre", "Ateş, beklenene göre");
+  $("race-note").textContent = "Uçuşlar indikçe tahminler sonuçlarıyla karşılaştırılacak.";
+  for (const [name, last] of [["ulke", state.country], ["odak", state.focus], ["teshis", state.doctor], ["karne", state.card]]) if (last) handlers[name](last);
+  pipeline(); resize(); drawPlots();
+}
+$("more").onclick = () => { document.body.classList.toggle("sade"); translate(); };
+translate(); log(); requestAnimationFrame(frame);
 new ResizeObserver(() => { resize(); drawPlots(); }).observe($("chart"));
 const source = new EventSource("akis");
 source.onmessage = e => { $("offline").style.display = "none"; for (const [k, v] of Object.entries(JSON.parse(e.data))) if (handlers[k]) handlers[k](v); };
