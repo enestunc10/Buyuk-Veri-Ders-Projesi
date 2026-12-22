@@ -24,7 +24,8 @@ REPORT = METRICS_DIR / "stage3_training.json"
 
 
 def year_table(year):
-    folder = next(WORK.glob(f"{year}_*"))
+    """Yılın dilim toplamları. Birden çok eğitim yapıldıysa sonuncusu."""
+    folder = max(WORK.glob(f"{year}_*"), key=lambda path: path.stat().st_mtime)
     return pd.concat([pd.read_parquet(path) for path in sorted(folder.glob("*.parquet"))], ignore_index=True)
 
 

@@ -15,7 +15,6 @@ from src.experiment import balanced_weights
 from src.streaming.settings import DELAY_RULE, packed
 
 CATEGORICAL = ["AIRLINE_CODE", "ORIGIN_GRP", "DEST_GRP", "DEP_TIME_BLOCK", "SEASON"]
-GBT_SETTINGS = dict(maxDepth=6, maxIter=30)  # Aşama 2'de 2022 doğrulamasıyla seçilen ayar
 TOP_K = 50
 
 
@@ -83,8 +82,8 @@ class FrozenModel:
         )
 
 
-def train_frozen(flights):
-    """Aşama 2'deki seçilmiş yapılandırmayı verilen dönemle eğit (flights_ml şeması)."""
+def train_frozen(flights, params):
+    """Aşama 2'nin yapılandırmasını, orada seçilen GBT ayarıyla verilen dönemde eğit (flights_ml şeması)."""
     data = flights.withColumn("label", F.col("IS_DELAYED").cast("double"))
     counts = {int(r.label): r["count"] for r in data.groupBy("label").count().collect()}
     weights = balanced_weights(counts)
@@ -94,7 +93,7 @@ def train_frozen(flights):
         return [row[column] for row in rows]
 
     reference = dict(top_origins=top("ORIGIN"), top_dests=top("DEST"), weights=weights, class_counts=counts,
-                     train_rows=sum(counts.values()), best_regime="A", algorithm="GBT", params=GBT_SETTINGS)
+                     train_rows=sum(counts.values()), best_regime="A", algorithm="GBT", params=params)
     imputed = [f"{c}_IMP" for c in PRE_FLIGHT_NUMERIC_COLS]
     indexed, encoded = [f"{c}_IDX" for c in CATEGORICAL], [f"{c}_OHE" for c in CATEGORICAL]
     stages = [Imputer(inputCols=PRE_FLIGHT_NUMERIC_COLS, outputCols=imputed, strategy="median")]
@@ -102,7 +101,7 @@ def train_frozen(flights):
     stages += [
         OneHotEncoder(inputCols=indexed, outputCols=encoded, handleInvalid="keep"),
         VectorAssembler(inputCols=encoded + imputed, outputCol="features", handleInvalid="keep"),
-        GBTClassifier(weightCol="classWeight", seed=RANDOM_SEED, **GBT_SETTINGS),
+        GBTClassifier(weightCol="classWeight", seed=RANDOM_SEED, **params),
     ]
     frozen = FrozenModel.__new__(FrozenModel)
     frozen.reference, frozen.weights = reference, weights

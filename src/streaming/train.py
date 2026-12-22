@@ -48,12 +48,13 @@ def log(message, start=[time.time()]):
     print(f"[{time.time() - start[0]:6.0f} sn] {message}", flush=True)
 
 
-def period_model(spark, year):
-    """Verilen yılı görmeyen donmuş model. Eğitilmişse diskten okunur."""
+def period_model(spark, year, params):
+    """Verilen yılı görmeyen donmuş model. Aynı ayarla eğitilmişse diskten okunur."""
     folder = STREAM_MODELS_DIR / f"donmus_gt15_{year}"
-    if (folder / "top_airports.json").exists():
+    saved = folder / "top_airports.json"
+    if saved.exists() and json.loads(saved.read_text(encoding="utf-8"))["params"] == params:
         return FrozenModel.load(folder)
-    model = train_frozen(spark.read.parquet(str(FLIGHTS_ML_PARQUET)).filter(F.col("YEAR") < year))
+    model = train_frozen(spark.read.parquet(str(FLIGHTS_ML_PARQUET)).filter(f"YEAR < {year}"), params)
     folder.mkdir(parents=True, exist_ok=True)
     model.save(folder)
     log(f"{year} için donmuş model eğitildi, {model.reference['train_rows']:,} uçuş")
@@ -155,7 +156,11 @@ def main():
     spark = jobs.spark_session("YMH421-Stage3-Train", memory=args.memory)
     airports = jobs.airport_table(spark)
 
-    frozen = {year: period_model(spark, year) for year in (2021, 2022)}
+    stage2 = FrozenModel.stage2()
+    if stage2.reference["algorithm"] != "GBT":
+        raise SystemExit(f"Aşama 2 {stage2.reference['algorithm']} seçmiş. Önceki dönem modelleri yalnız GBT için eğitilebiliyor "
+                         "(static_model.train_frozen).")
+    frozen = {year: period_model(spark, year, stage2.reference["params"]) for year in (2021, 2022)}
     slots = {year: year_slots(spark, year, airports, frozen[year]) for year in (2021, 2022)}
     # Normalin tanımı: 2021'de gözlenen / beklenen oranı 1 olacak şekilde ölçekle.
     calibration = (national_ratio(slots[2021], "y1", "p1", 2021), national_ratio(slots[2021], "y2", "p2", 2021))
@@ -197,7 +202,7 @@ def main():
     national = pd.read_parquet(WORK / "nabiz_2022.parquet")
     alarms = select_rules(national[national.SLOT >= pd.Timestamp(2022, 1, 1).value // 10**9])
     reference = dict(pipeline_uid=final.uid, algorithm=winner["algorithm"], params=winner["params"], inputs=INPUTS,
-                     calibration=calibration, frozen_uid=FrozenModel.stage2().model.uid, alarms=alarms, **thresholds)
+                     calibration=calibration, frozen_uid=stage2.model.uid, alarms=alarms, **thresholds)
     if winner["algorithm"] == "LR":
         classifier = final.stages[-1]
         reference["coefficients"] = dict(zip(INPUTS, classifier.coefficients.toArray().tolist()))
