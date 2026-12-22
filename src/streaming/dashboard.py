@@ -134,13 +134,17 @@ class Dashboard:
                     self.send_error(404)
 
             def do_POST(self):
+                try:
+                    # Gövde, reddedilecek istekte de okunur. Okunmadan kapanan bağlantıyı Windows koparır, yanıt ulaşmaz.
+                    body = self.rfile.read(min(max(int(self.headers.get("Content-Length") or 0), 0), 1000))
+                except ValueError:
+                    return self.send_error(400)
                 # Tarayıcıda açık başka bir site düğmelere basamasın: istek panonun kendi sayfasından gelmeli.
                 host = "127.0.0.1:%d" % self.server.server_address[1]
                 if self.path != "/deney" or self.headers.get("Host") != host or self.headers.get("Origin") != f"http://{host}":
                     return self.send_error(403)
                 try:
-                    size = min(int(self.headers.get("Content-Length") or 0), 1000)
-                    answer = json.dumps(order(lab, json.loads(self.rfile.read(size)))).encode("utf-8")
+                    answer = json.dumps(order(lab, json.loads(body))).encode("utf-8")
                 except ValueError:
                     return self.send_error(400)
                 self.send_response(200)
