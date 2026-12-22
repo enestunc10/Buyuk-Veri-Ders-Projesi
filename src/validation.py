@@ -1,7 +1,9 @@
 """Zamansal deney v3 için model seçimi ve duyarlılık kontrolleri."""
 from math import isfinite
 
-from src.experiment import classification_metrics, select_validation
+from src.experiment import (
+    classification_metrics, confusion_sums, select_validation, spark_classification_metrics,
+)
 
 
 def search_grid(demo=False):
@@ -21,6 +23,35 @@ def search_grid(demo=False):
     }
 
 
+def spark_threshold_analysis(scores):
+    """17 eşiği Spark'ta karşılaştır ve F1 lideri ile sıralı eğriyi birlikte döndür."""
+    from pyspark.sql import functions as F
+
+    # Eşit skor sınıf 0'dır. Her uçuş için aşılan eşik sayısını hesapla.
+    bucket = sum((F.col("score") > F.lit(i / 20)).cast("int") for i in range(2, 19))
+    histogram = scores.groupBy("label", bucket.alias("bucket")).count()
+
+    # 17 eşiği en fazla 2 x 18 frekans satırıyla eşleştir.
+    thresholds = scores.sparkSession.range(2, 19, numPartitions=1).select(
+        (F.col("id") - 1).alias("index"), (F.col("id") / 20).alias("threshold")
+    )
+    counts = (
+        histogram.crossJoin(F.broadcast(thresholds))
+        .groupBy("threshold")
+        .agg(*confusion_sums(F.col("bucket") >= F.col("index"), F.col("count")))
+    )
+    curve = spark_classification_metrics(counts)
+    point = F.struct(*curve.columns)
+    # Önce yüksek F1, eşitlikte 0,50'ye yakınlık, sonra küçük eşik.
+    priority = F.struct(-F.col("F1_Delay"), F.abs(F.col("threshold") - 0.5), F.col("threshold"))
+    result = curve.agg(
+        F.sort_array(F.collect_list(point)).alias("points"),
+        F.min_by(point, priority).alias("optimal"),
+    ).first()
+    return [row.asDict() for row in result.points], result.optimal.asDict()
+
+
+# Kayıtlı raporlar ve testler için Spark'tan bağımsız referans hesapları.
 def threshold_curve(histogram):
     """j grubundaki her skor, taranan eşiklerin tam olarak j tanesini aşar."""
     rows = []

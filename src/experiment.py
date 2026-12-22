@@ -61,6 +61,67 @@ def demo_sample(df):
     return df.filter(F.pmod(key, F.lit(10000)) < round(10000 * DEMO_FRACTION))
 
 
+def spark_class_reference(training, weighted=True):
+    """Sayım ve ters frekans ağırlıklarını aynı Spark sorgusunda hesapla."""
+    from pyspark.sql import functions as F
+
+    totals = training.agg(
+        F.count("*").alias("total"),
+        F.count_if(F.col("label") == 0).alias("n0"),
+        F.count_if(F.col("label") == 1).alias("n1"),
+    )
+
+    def weight(n):
+        if not weighted:
+            return F.lit(1.0)
+        return F.when(F.col(n) > 0, F.col("total") / (2.0 * F.col(n)))
+
+    row = totals.select("*", weight("n0").alias("w0"), weight("n1").alias("w1")).first()
+    if not row.n0 or not row.n1 or row.total != row.n0 + row.n1:
+        raise ValueError("Eğitim kümesinde yalnız 0 ve 1 etiketleri ve her iki sınıf da bulunmalı.")
+    return {"class_counts": {0: row.n0, 1: row.n1}, "train_rows": row.total,
+            "weights": {0: row.w0, 1: row.w1}}
+
+
+def confusion_sums(predicted_positive, frequency=None):
+    """Tahmin satırlarını veya frekans tablosunu aynı hata matrisine indirge."""
+    from pyspark.sql import functions as F
+
+    n = F.lit(1) if frequency is None else frequency
+    return [
+        F.sum(F.when((F.col("label") == label) & prediction, n).otherwise(0)).alias(name)
+        for label, prediction, name in (
+            (0, ~predicted_positive, "TN"), (0, predicted_positive, "FP"),
+            (1, ~predicted_positive, "FN"), (1, predicted_positive, "TP"),
+        )
+    ]
+
+
+def spark_classification_metrics(counts):
+    """Her hata matrisi için rötar sınıfının ölçütlerini Spark sütunları olarak ekle."""
+    from pyspark.sql import functions as F
+
+    tn, fp, fn, tp = (F.col(k) for k in ("TN", "FP", "FN", "TP"))
+    return counts.withColumns({
+        "Accuracy": (tn + tp) / (tn + fp + fn + tp),
+        "Precision_Delay": F.when(tp + fp > 0, tp / (tp + fp)).otherwise(0.0),
+        "Recall_Delay": tp / (tp + fn),
+        "F1_Delay": 2 * tp / (2 * tp + fp + fn),
+    })
+
+
+def spark_prediction_metrics(scores):
+    """Sürücüye yalnızca dört sayım ve dört ölçüt içeren tek satır gelir."""
+    from pyspark.sql import functions as F
+
+    counts = scores.agg(*confusion_sums(F.col("prediction") == 1))
+    row = spark_classification_metrics(counts).first()
+    if not ((row.TN or row.FP) and (row.FN or row.TP)):
+        raise ValueError("Değerlendirme için iki sınıf da gerekli.")
+    return row.asDict()
+
+
+# Spark oturumu açmadan raporları ve hesapları bağımsız doğrulamak için.
 def balanced_weights(counts):
     if set(counts) != {0, 1} or min(counts.values()) <= 0:
         raise ValueError("Eğitim kümesinde iki sınıf da bulunmalı.")
@@ -69,7 +130,7 @@ def balanced_weights(counts):
 
 
 def classification_metrics(tn, fp, fn, tp):
-    """Pozitif sınıf, en az 15 dakika geciken uçuşlardır."""
+    """Pozitif sınıf, 15 dakikadan fazla geciken uçuşlardır."""
     if not (tp + fn and tn + fp):
         raise ValueError("Değerlendirme için iki sınıf da gerekli.")
     return {
