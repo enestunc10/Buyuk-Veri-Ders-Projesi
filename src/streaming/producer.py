@@ -183,11 +183,17 @@ class Replay:
             self.tally[label] += 1
 
     def run(self):
-        from confluent_kafka import KafkaException
-
-        self.producer = self.producer or self._connect()
+        # Enjekte edilen kayıtçı ile çevrimdışı oynatma Kafka kurulumu gerektirmez.
+        try:
+            from confluent_kafka import KafkaException
+        except ModuleNotFoundError as exc:
+            if exc.name != "confluent_kafka" or self.producer is None:
+                raise
+            KafkaException = ()
         self.clock = SimClock(self.start_ms, self.speed or 1)
         try:
+            if self.producer is None:
+                self.producer = self._connect()
             for i, moment in enumerate(self.publish_ms):
                 if self.speed and moment > self.clock.now():
                     self.producer.poll(0)

@@ -31,7 +31,7 @@ from src.streaming.focus import usual_levels
 from src.streaming.settings import CANCEL_BASE, HOME, STREAM_MODELS_DIR, VERDICT_MIN
 from src.streaming.static_model import FrozenModel, train_frozen
 
-WORK = HOME / "gecmis"
+WORK = HOME / "gecmis_gt15"
 INPUTS = ["LP_FROZEN", *FEATURES]
 CANDIDATES = [
     ("LR", dict(maxIter=60, regParam=0.0)),
@@ -50,7 +50,7 @@ def log(message, start=[time.time()]):
 
 def period_model(spark, year):
     """Verilen yılı görmeyen donmuş model. Eğitilmişse diskten okunur."""
-    folder = STREAM_MODELS_DIR / f"donmus_{year}"
+    folder = STREAM_MODELS_DIR / f"donmus_gt15_{year}"
     if (folder / "top_airports.json").exists():
         return FrozenModel.load(folder)
     model = train_frozen(spark.read.parquet(str(FLIGHTS_ML_PARQUET)).filter(F.col("YEAR") < year))
@@ -145,6 +145,11 @@ def main():
     parser.add_argument("--memory", default="4g", help="Spark sürücü belleği")
     args = parser.parse_args()
     require_data()
+    from src.config import TOP_AIRPORTS_JSON
+    if not TOP_AIRPORTS_JSON.exists() or json.loads(
+            TOP_AIRPORTS_JSON.read_text(encoding="utf-8")).get("delay_rule") != "ARR_DELAY > 15":
+        raise SystemExit("Yeni eşikle Aşama 2 eğitimini tamamlayın: python -m src.run_notebooks --full")
+    METRICS_DIR.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
     STREAM_MODELS_DIR.mkdir(parents=True, exist_ok=True)
     spark = jobs.spark_session("YMH421-Stage3-Train", memory=args.memory)

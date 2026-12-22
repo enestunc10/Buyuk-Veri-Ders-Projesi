@@ -53,17 +53,17 @@ class EventTests(unittest.TestCase):
 
     def test_late_flight_is_known_before_it_departs(self):
         got, out = events_of(DEP_DELAY=40.0, ARR_DELAY=31.0)
-        self.assertEqual(got, {"PLAN": -60, "ROTAR": 15, "KALKTI": 40, "VARIS_ROTARI": 150, "INDI": 166})
+        self.assertEqual(got, {"PLAN": -60, "ROTAR": 16, "KALKTI": 40, "VARIS_ROTARI": 151, "INDI": 166})
         self.assertEqual(list(out.EVENT_TIME), sorted(out.EVENT_TIME))
         delay = out.set_index("EVENT").DELAY
         self.assertEqual((delay["KALKTI"], delay["INDI"]), (40.0, 31.0))
         self.assertTrue(delay[["PLAN", "ROTAR", "VARIS_ROTARI"]].isna().all())
 
-    def test_fifteen_minutes_is_late(self):
-        self.assertIn("ROTAR", events_of(DEP_DELAY=15.0)[0])
-        self.assertNotIn("ROTAR", events_of(DEP_DELAY=14.0)[0])
-        self.assertIn("VARIS_ROTARI", events_of(ARR_DELAY=15.0)[0])
-        self.assertNotIn("VARIS_ROTARI", events_of(ARR_DELAY=14.0)[0])
+    def test_only_above_fifteen_is_late(self):
+        self.assertIn("ROTAR", events_of(DEP_DELAY=16.0)[0])
+        self.assertNotIn("ROTAR", events_of(DEP_DELAY=15.0)[0])
+        self.assertIn("VARIS_ROTARI", events_of(ARR_DELAY=16.0)[0])
+        self.assertNotIn("VARIS_ROTARI", events_of(ARR_DELAY=15.0)[0])
 
     def test_cancelled_and_diverted(self):
         self.assertEqual(events_of(CANCELLED=1, DEP_DELAY=None, ARR_DELAY=None)[0], {"PLAN": -60, "IPTAL": 0})

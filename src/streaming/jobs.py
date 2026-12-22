@@ -177,7 +177,7 @@ def contributions(enriched):
     """MAP: bir olayı, etkilediği varlıkların sayaçlarına katkı satırlarına aç."""
     kind, delay, p = F.col("EVENT"), F.col("DELAY"), F.col("P_FROZEN")
     is_plan, canceled, departed = kind == "PLAN", kind == "IPTAL", kind == "KALKTI"
-    # Zamanında kalkan uçuş kalktığı an, geciken uçuş 15. dakikada kesinleşir. Her uçuş bir kez sayılır.
+    # Zamanında kalkan uçuş kalktığı an, geciken uçuş 16. dakikada kesinleşir. Her uçuş bir kez sayılır.
     departure_known = (kind == "ROTAR") | (departed & (delay < VERDICT_MIN))
     arrival_known = (kind == "VARIS_ROTARI") | ((kind == "INDI") & (delay < VERDICT_MIN))
 
@@ -254,7 +254,7 @@ def sliding_delays(events):
 
 
 def outcomes(events):
-    """Gerçek etiket: planlı varıştan 15 dakika sonra uçuşun rötarlı olup olmadığı kesinleşmiştir."""
+    """Gerçek etiket: planlı varıştan 16 dakika sonra uçuşun rötarlı olup olmadığı kesinleşmiştir."""
     known = (F.col("EVENT") == "VARIS_ROTARI") | ((F.col("EVENT") == "INDI") & (F.col("DELAY") < VERDICT_MIN))
     return events.filter(known).select(
         F.col("FLIGHT_ID").alias("DONE_ID"), F.col("EVENT_TS").alias("KNOWN_AT"),

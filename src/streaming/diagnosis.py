@@ -220,7 +220,7 @@ class Crises:
         return start, target, window[hit & self.on_time[window]]
 
     def disturbed(self, start, hit):
-        """Uçuşların eski katkısını çıkar, 15. dakikada rötar olarak yeniden ekle."""
+        """Uçuşların eski katkısını çıkar, 16. dakikada rötar olarak yeniden ekle."""
         season, column = self.season, self.season.column
         low, high = start - KEPT, start + max(CHECK_MIN) // 15 + 1
         sums = season.sums[low:high].astype(float)

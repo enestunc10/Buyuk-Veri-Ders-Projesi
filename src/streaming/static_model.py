@@ -48,7 +48,13 @@ class FrozenModel:
 
     @classmethod
     def stage2(cls):
-        return cls.load(packed(BEST_MODEL_DIR.parent))
+        folder = packed(BEST_MODEL_DIR.parent)
+        reference = json.loads((folder / "top_airports.json").read_text(encoding="utf-8"))
+        if reference.get("delay_rule") != "ARR_DELAY > 15":
+            import warnings
+            warnings.warn("Eski sunum modeli ≥15 dk ile eğitildi. >15 dk için tam_analiz.bat çalıştırın.",
+                          RuntimeWarning, stacklevel=2)
+        return cls.load(folder)
 
     def save(self, folder):
         folder = Path(folder)

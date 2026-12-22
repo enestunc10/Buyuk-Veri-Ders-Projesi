@@ -18,6 +18,7 @@ TOOLS_DIR = PROJECT_ROOT / "tools"
 
 # --- Ham Veri Dosyaları ---
 RAW_FLIGHTS_CSV = RAW_DIR / "flights_sample_3m.csv"
+RAW_AIRLINES_DAT = RAW_DIR / "airlines.dat"
 RAW_AIRPORTS_DAT = RAW_DIR / "airports.dat"
 
 # --- Aşama 1 Çıktısı Ortak Parquet Dosyaları (Ekip Veri Sözleşmesi) ---
@@ -31,7 +32,7 @@ BEST_MODEL_DIR = MODELS_DIR / "temporal" / "best_delay_model"
 TOP_AIRPORTS_JSON = MODELS_DIR / "temporal" / "top_airports.json"
 
 # --- Domain ve Akademik Deney Sabitleri ---
-DELAY_THRESHOLD_MIN = 15.0   # FAA / US BTS resmi rötar eşiği (dk)
+DELAY_THRESHOLD_MIN = 15.0   # Proje rötar sınırı, kesinlikle büyük (dk)
 CRITICAL_DELAY_MIN = 60.0    # Aşama 3 streaming alarm eşiğiyle ortak kritik eşik (dk)
 
 # Pandemi rejim sınırları (WHO pandemi ilanı: Mart 2020)

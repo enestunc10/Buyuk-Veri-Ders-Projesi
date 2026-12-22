@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uçuş ağı • ABD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#112d42;font:16px/1.5 system-ui}header{background:#102c41;color:white;padding:36px max(5%,(100% - 1140px)/2)}main{width:90%;max-width:1140px;margin:auto;padding-bottom:60px}h1{font-size:clamp(26px,4vw,44px);margin:6px 0}h2{font-size:21px;margin:0 0 16px}small,header p{color:#b1e3dd;letter-spacing:1px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px;margin:18px 0}article{background:white;border-radius:16px;padding:24px;box-shadow:0 3px 12px #11334408}b{color:#00776e}button,select{font:inherit;border:1px solid #adc5ca;padding:8px 12px;border-radius:8px;background:white;color:inherit}button{cursor:pointer;background:#00776e;color:white;border:0}p{margin:10px 0}#path{font-weight:700;font-size:22px;color:#00776e}#kpi{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}#kpi div{background:white;padding:16px 22px;border-radius:12px;flex:1;min-width:135px}strong{display:block;font-size:26px}.row{display:grid;grid-template-columns:110px 1fr 94px;gap:8px;align-items:center;padding:5px 0;font-size:14px;font-variant-numeric:tabular-nums}.row i{background:#2b948a;height:10px;border-radius:3px}.row span{text-align:right}#alert{color:#ac4116}#feed{min-height:110px}label{display:inline-block;margin-right:8px}footer{font-size:14px;color:#526c78}
+</style>
+<header><small>YMH421　/　ABD İÇ HATLARI　 •　 2019 – 2023</small>
+<h1>Uçuş gecikmeleri ve bağlantılar</h1><p>Ocak 2019 – Ağustos 2023 · Çevrimdışı analiz</p></header>
+<main>
+<div id="kpi"></div>
+<section>
+<article><h2>En çok geciken rotalar</h2>En az 100 ölçüm · Ortalama varış gecikmesi<div id="routes"></div></article>
+<article><h2>Havalimanı sıralaması</h2><select id="order" aria-label="Sıralama ölçütü"><option value="3">PageRank</option><option value="1">Bağlantı derecesi</option><option value="2">Kalkış + varış</option></select><div id="hubs"></div></article>
+</section>
+<article><h2>En az aktarmalı güzergâh</h2>
+<label>Kalkış <select id="from"></select></label><label>Varış <select id="to"></select></label>
+<p id="path"></p>Yönlü rota ağı kullanılır. Sefer saatleri ve aktarma süreleri hesaba katılmaz.</article>
+<section>
+<article><h2>Kalkış gecikmesi</h2><select id="period" aria-label="Zaman aralığı"><option>Haftanın günleri</option><option>En yüksek 7 saat</option></select><div id="times"></div></article>
+<article><h2>Havayolu başına toplam gecikme</h2>Varış gecikmesi · Dakika<div id="carriers"></div></article>
+</section>
+<section>
+<article><h2>Uçuş akışı • 11 Ocak 2023</h2><p>Kayıtlı kalkışlar UTC sırasıyla oynatılır. Bu gösterim Kafka bağlantısı kullanmaz.</p>
+<button id="play">Başlat</button> <button id="reset">Sıfırla</button><p id="feed"></p><b id="alert"></b></article>
+<article><h2>15 dakikayı aşan varış rötarı</h2><p>Spark MLlib karar ağacı 2019–2022 verisiyle eğitildi. Test dönemi Ocak–Ağustos 2023.</p><div id="scores"></div><p>Bu sonuçlar tek bir ağırlıklı modelden gelir. Dört modelin karşılaştırması 02 numaralı defterde yapılır.</p></article>
+</section>
+<footer>BTS / Kaggle ve OpenFlights · Erken uçuşlar ortalamaya sıfır dakika ile katılır. Eksik gecikmeler ortalama dışında tutulur.</footer>
+</main>
+<script src="data.js"></script><script src="app.js"></script></html>

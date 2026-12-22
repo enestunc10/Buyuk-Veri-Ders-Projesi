@@ -176,6 +176,7 @@ def present(options=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="indirme yapma")
+    parser.add_argument("--install-only", action="store_true", help="Model eğitimi öncesi altyapıyı kur")
     parser.add_argument("--present", action="store_true", help="indirme yapma, defteri aç. Kalan seçenekler Jupyter'a gider")
     args, options = parser.parse_known_args()
     if not (args.check or args.present):
@@ -186,6 +187,8 @@ def main():
             if not ready:
                 print(f"{name} indiriliyor")
                 install()
+        if args.install_only:
+            return
     rows = check()
     for name, ready, detail in rows:
         print(f"{'hazır' if ready else 'EKSİK':6} {name:26} {detail}")

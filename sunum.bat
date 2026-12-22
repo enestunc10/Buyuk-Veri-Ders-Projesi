@@ -8,6 +8,12 @@ if exist "%YMH421_HOME%\jdk-17\bin\java.exe" set "PATH=%YMH421_HOME%\jdk-17\bin;
 set "PYTHONUTF8=1"
 set "PY=python"
 if exist ".venv\Scripts\python.exe" set "PY=.venv\Scripts\python.exe"
-if exist "%YMH421_HOME%\venv\Scripts\python.exe" set "PY=%YMH421_HOME%\venv\Scripts\python.exe"
+if not exist ".venv\Scripts\python.exe" if exist "%YMH421_HOME%\venv\Scripts\python.exe" set "PY=%YMH421_HOME%\venv\Scripts\python.exe"
+"%PY%" -m src.streaming.setup_env --check
+if errorlevel 1 (
+    echo Spark veya Kafka hazir degil. Cevrimdisi analiz aciliyor.
+    start "" "%~dp0demo\index.html"
+    exit /b 0
+)
 "%PY%" -m src.streaming.setup_env --present
 pause

@@ -93,7 +93,7 @@ def flight_ids(flights):
 
 
 def to_events(flights, horizon=HORIZON_MIN):
-    """Her uçuşu 2-5 olaya aç. ROTAR olayları, uçak kalkmasa bile 15. dakikada yayımlanır."""
+    """Her uçuşu 2-5 olaya aç. ROTAR olayları, uçak kalkmasa bile 16. dakikada yayımlanır."""
     base = flights.assign(FLIGHT_ID=flight_ids(flights),
                           FL_DATE=pd.to_datetime(flights.FL_DATE).dt.strftime("%Y-%m-%d"))
     flown = base.CANCELLED == 0

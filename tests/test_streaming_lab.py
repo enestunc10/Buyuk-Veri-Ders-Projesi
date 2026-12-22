@@ -59,7 +59,7 @@ class StormTests(unittest.TestCase):
         self.assertTrue((hit.ORIGIN.eq("COS") | hit.DEST.eq("COS")).any())
         self.assertEqual(run.hub.get("deney")["log"][-1]["members"], ["DEN", "COS"])
         self.assertTrue((hit.DEP_UTC > now).all() and (hit.DEP_UTC < now + 125 * events.MINUTE).all())
-        self.assertTrue((hit.CANCELLED == 0).all() and (hit.DEP_DELAY < 15).all())
+        self.assertTrue((hit.CANCELLED == 0).all() and (hit.DEP_DELAY <= 15).all())
 
     def test_replacements_describe_a_consistent_late_flight(self):
         run, lab = bench()

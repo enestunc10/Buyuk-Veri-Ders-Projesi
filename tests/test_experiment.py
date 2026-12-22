@@ -109,7 +109,7 @@ class ExperimentTests(unittest.TestCase):
         dates = data["FL_DATE"]
         self.assertEqual(pc.max(dates).as_py().isoformat(), TEST_END_DATE)
         self.assertEqual(data["IS_DELAYED"].null_count + data["ARR_DELAY"].null_count, 0)
-        self.assertTrue(pc.all(pc.equal(pc.greater_equal(data["ARR_DELAY"], 15),
+        self.assertTrue(pc.all(pc.equal(pc.greater(data["ARR_DELAY"], 15),
                                         pc.equal(data["IS_DELAYED"], 1))).as_py())
         for role, n in [("train", 1791628), ("validation", 667761),
                         ("refit", 2459389), ("test", 454413)]:

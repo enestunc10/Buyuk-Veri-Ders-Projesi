@@ -19,7 +19,7 @@ Bu belge, **Aşama 1 (Veri Ön İşleme & MapReduce)** sonunda üretilen temizle
 | `SEASON` | `string` | Mevsim (`Winter`, `Spring`, `Summer`, `Fall`) |
 | `COVID_PERIOD` | `string` | Dönem etiketi (`PRE_COVID`, `COVID`, `POST_COVID`) |
 | `AIRLINE` | `string` | Havayolu tam adı |
-| `AIRLINE_CODE` | `string` | 2 harfli IATA havayolu kodu (örn. `AA`, `DL`, `UA`) |
+| `AIRLINE_CODE` | `string` | 2 karakterli IATA havayolu kodu (örn. `AA`, `DL`, `UA`) |
 | `DOT_CODE` | `int` | US DOT taşıyıcı kodu |
 | `FL_NUMBER` | `int` | Uçuş numarası |
 | `ORIGIN` | `string` | Kalkış havalimanı 3 harfli IATA kodu (örn. `ATL`, `JFK`) |
@@ -38,7 +38,7 @@ Bu belge, **Aşama 1 (Veri Ön İşleme & MapReduce)** sonunda üretilen temizle
 | `CRS_ARR_TIME` | `int` | Planlanan varış saati (`HHMM`) |
 | `ARR_TIME` | `double` | Gerçekleşen varış saati (`HHMM`; iptal/yönlendirmelerde `NULL`) |
 | `ARR_DELAY` | `double` | Gerçek varış gecikmesi (dk; iptal/yönlendirilen uçuşlarda `NULL`) |
-| `IS_DELAYED` | `int` | Resmi rötar bayrağı (`1` if `ARR_DELAY >= 15`, `0` aksi halde; iptallerde `NULL`) |
+| `IS_DELAYED` | `int` | Proje rötar bayrağı (`1` if `ARR_DELAY > 15`, `0` aksi halde; iptallerde `NULL`) |
 | `IS_CRITICAL_DELAY` | `int` | Kritik rötar bayrağı (`1` if `ARR_DELAY > 60`, `0` aksi halde; iptallerde `NULL`) |
 | `CANCELLED` | `int` | İptal bayrağı (`0` veya `1`) |
 | `CANCELLATION_CODE` | `string` | İptal kodu (`A`=Carrier, `B`=Weather, `C`=NAS, `D`=Security, `NONE`) |
@@ -80,9 +80,14 @@ OpenFlights `airports.dat` kaynağından temizlenmiş ve 3 harfli geçerli `IATA
 
 | Sütun | Tip | Açıklama |
 | :--- | :--- | :--- |
-| `AIRLINE_CODE` | `string` | 2 harfli IATA havayolu kodu |
+| `AIRLINE_CODE` | `string` | 2 karakterli IATA havayolu kodu |
 | `AIRLINE` | `string` | Havayolu tam adı |
 | `DOT_CODE` | `int` | US DOT taşıyıcı kodu |
+| `OF_ID` | `string` | OpenFlights kayıt numarası |
+| `OF_NAME` | `string` | IATA ile eşleşen tarihsel OpenFlights adı |
+| `OF_ICAO` | `string` | OpenFlights ICAO kodu |
+
+Havayolu anahtarı `AIRLINE_CODE` ve `DOT_CODE` çiftidir. OpenFlights referansındaki ad tarihsel olabilir. Uçuş tarihindeki taşıyıcı için BTS adı kullanılır.
 
 ---
 
@@ -133,9 +138,9 @@ Her koşu kendi adını kullanır: `ucus-olaylari-<koşu>`, `tahminler-<koşu>`,
 | :--- | :--- | :--- |
 | `PLAN` | planlı kalkış − 60 dk | boş |
 | `KALKTI` | gerçek kalkış | kalkış gecikmesi (dk) |
-| `ROTAR` | planlı kalkış + 15 dk, uçak hâlâ yerdeyse | boş |
+| `ROTAR` | planlı kalkış + 16 dk, uçak hâlâ yerdeyse | boş |
 | `INDI` | gerçek iniş | varış gecikmesi (dk) |
-| `VARIS_ROTARI` | planlı varış + 15 dk, uçak hâlâ inmediyse | boş |
+| `VARIS_ROTARI` | planlı varış + 16 dk, uçak hâlâ inmediyse | boş |
 | `IPTAL` | planlı kalkış (varsayım) | boş |
 | `SAAT` | her dakika, her bölüme | boş |
 

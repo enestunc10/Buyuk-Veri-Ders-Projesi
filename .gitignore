@@ -33,3 +33,8 @@ Thumbs.db
 
 # Ders dokümanları (yerelde kalır)
 YMH421_Proje_Yonergesi.pdf
+
+# Yerel, özgün çalışma kopyası ve yeniden üretilebilir çıktılar
+/Big data ek/
+/outputs/04/
+/outputs/05/

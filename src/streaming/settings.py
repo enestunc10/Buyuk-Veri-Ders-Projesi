@@ -8,7 +8,7 @@ from src.config import DATA_DIR, DELAY_THRESHOLD_MIN, MODELS_DIR, PROCESSED_DIR
 # --- Olay zamanı ---
 SLOT_MIN = 15                             # Dilim uzunluğu (tumbling window)
 HORIZON_MIN = 60                          # Tahmin, planlı kalkıştan bu kadar önceki bilgiyle yapılır
-VERDICT_MIN = int(DELAY_THRESHOLD_MIN)    # Uçuş bu kadar gecikince rötarlı sayılır
+VERDICT_MIN = int(DELAY_THRESHOLD_MIN) + 1  # BTS tam dakika verisinde >15 için ilk dakika
 WATERMARK_MIN = 10                        # Geç kalan mesajlar için bekleme süresi
 FUTURE_TOLERANCE_MIN = 1                  # Yayın anından bu kadar ileri tarihli mesaj kabul edilir
 

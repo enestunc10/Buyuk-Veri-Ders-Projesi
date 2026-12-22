@@ -15,7 +15,7 @@ import nbformat
 from jupyter_client.kernelspec import KernelSpecManager, NoSuchKernel
 from nbclient import NotebookClient
 
-from src.config import PROJECT_ROOT, RAW_AIRPORTS_DAT, RAW_FLIGHTS_CSV, TEST_YEAR, TRAIN_MAX_YEAR
+from src.config import PROJECT_ROOT, RAW_AIRLINES_DAT, RAW_AIRPORTS_DAT, RAW_FLIGHTS_CSV, TEST_YEAR, TRAIN_MAX_YEAR
 from src.experiment import PERIODS, RunPaths, classification_metrics, select_validation
 
 KERNEL = "ymh421-spark"
@@ -24,7 +24,7 @@ KERNEL = "ymh421-spark"
 def preflight():
     """Eğitim başlamadan önce birbirinden bağımsız kurulum sorunlarını bildir."""
     errors = []
-    for path in (RAW_FLIGHTS_CSV, RAW_AIRPORTS_DAT):
+    for path in (RAW_FLIGHTS_CSV, RAW_AIRPORTS_DAT, RAW_AIRLINES_DAT):
         if not path.is_file() or not path.stat().st_size:
             errors.append(f"Ham veri yok veya boş: {path}")
     try:
@@ -162,23 +162,27 @@ def check_reports(run):
         raise ValueError("CSV ve Parquet sorguları karşılaştırılamadı.")
 
 
-def execute_notebooks(run):
+def execute_notebooks(run, analytics=False):
     output = run.output / "notebooks"
     output.mkdir(parents=True, exist_ok=True)
-    for name in ("01_preprocessing_and_mapreduce.ipynb", "02_mllib_delay_prediction.ipynb"):
+    names = (("04_spark_sql.ipynb", "05_graphframes.ipynb") if analytics else
+             ("01_preprocessing_and_mapreduce.ipynb", "02_mllib_delay_prediction.ipynb"))
+    for name in names:
         source = PROJECT_ROOT / "notebooks" / name
         print(f"Çalışıyor → {source.name}", flush=True)
         book = nbformat.read(source, as_version=4)
         client = NotebookClient(book, kernel_name=KERNEL, timeout=3600, allow_errors=False)
         client.execute(cwd=str(source.parent), env=dict(os.environ, YMH421_DEMO="1" if run.demo else "0"))
         nbformat.write(book, output / name)
-    check_reports(run)
+    if not analytics:
+        check_reports(run)
     print(f"Doğrulandı → {output}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--analytics", action="store_true", help="Tam Aşama 1 verisinden SQL ve graf tablolarını üret.")
     mode.add_argument("--full", action="store_true", help="Tam veriyi işle ve tam deney çıktılarını güncelle.")
     mode.add_argument("--check", action="store_true", help="Jupyter üzerinden kısa bir Spark denemesi yap.")
     mode.add_argument("--present", action="store_true", help="JupyterLab'ı sunum modunda aç.")
@@ -186,6 +190,8 @@ def main():
     with kernel_session():
         if args.check:
             check_kernel()
+        elif args.analytics:
+            execute_notebooks(RunPaths(demo=False), analytics=True)
         elif args.present:
             subprocess.run([sys.executable, "-m", "jupyterlab", "--ServerApp.ip=127.0.0.1",
                             "--ServerApp.default_url=/lab/tree/notebooks"],

@@ -6,15 +6,30 @@
 
 ---
 
+## Çalıştırma
+
+- **Çevrimdışı ekran** için [demo/index.html](demo/index.html) dosyasını tarayıcıda açın. Aynı klasördeki `data.js` ve `app.js` dosyaları gereklidir. Kurulum gerekmez. SQL ve graf tablolarının özetleri, yönlü rota arama, 11 Ocak 2023 kalkışlarının tekrarı ve ayrı bir MLlib karar ağacının test sonuçları yer alır. Tekrar, Kafka bağlantısı kurmaz.
+- **Spark ile tam çalışma** için Windows'ta `tam_analiz.bat` çalıştırın. Python 3.11 veya uv, ilk kurulum için internet ve aşağıdaki Kaggle CSV dosyası gerekir. Betik proje ortamını kurar, 01 ve 02'yi tam veriyle çalıştırır, 04 ve 05'i ayrı çekirdeklerde yürütür, dokuz tabloyu denetler, ekran verisini yeniler ve akış modelini eğitir. En son açılan 03 defterini sırayla çalıştırarak Kafka akışını başlatın. Tam çalışma üretilmiş tabloları ve modelleri yeniler.
+- **Sunum** için `sunum.bat` hazır Spark ortamında JupyterLab'ı, ortam eksikse çevrimdışı ekranı açar.
+- **Doğrulama** için `python tools/verify_results.py`, `python -m unittest discover -s tests` ve Node.js ile `node tests/demo.test.cjs` kullanılabilir. SQL ve graf için `python -m src.run_notebooks --analytics` komutundan önce tam Aşama 1 çıktıları gerekir.
+
+Çevrimdışı ekranı yenilemek için tam tablolar oluştuktan sonra önce `python -m src.check_mllib`, ardından `python -m src.build_demo` çalıştırın.
+
+### Sonuçların kapsamı
+
+Proje hedefi `ARR_DELAY > 15`. 2.913.802 ölçümden 515.289'u pozitiftir. Tam 15 dakika olan 18.574 uçuş negatiftir. Kritik kalkış alarmı `DEP_DELAY > 60`. Kayan pencere 60 dakika, adım 15 dakikadır.
+
+**Eski deneyler** Aşağıdaki tarihsel ML ölçümleri, 00 numaralı savunma notları ve depodaki hazır Spark modelleri eski ≥15 dk etiketine aittir. Yeni eşikle raporlama yapmadan önce tam eğitimi tamamlayın. Yeni modelin `top_airports.json` dosyasında `delay_rule` alanı bulunur. 04 ve 05 içindeki kayıtlı çıktılar önceki koşudandır. Yeni koşunun defterleri `outputs/notebooks/` altına yazılır.
+
 ## 1. Proje Kapsamı ve Ekip İş Bölümü
 
 | Aşama | Konu | Teknoloji | Çıktı |
 | :--- | :--- | :--- | :--- |
 | **Aşama 1** | Veri Ön İşleme & MapReduce | PySpark DataFrame + RDD (`map`, `flatMap`, `reduceByKey`) | `notebooks/01_preprocessing_and_mapreduce.ipynb`, `data/processed/*.parquet` |
-| **Aşama 2** | Makine Öğrenmesi (15+ dk Rötar Tahmini ve Dönem Analizi) | Spark MLlib (`Pipeline`, `LogisticRegression`, `DecisionTree`, `RandomForest`, `GBT`) | `notebooks/02_mllib_delay_prediction.ipynb`, `models/temporal/best_delay_model` |
+| **Aşama 2** | Makine Öğrenmesi (15 dakikayı aşan Rötar Tahmini ve Dönem Analizi) | Spark MLlib (`Pipeline`, `LogisticRegression`, `DecisionTree`, `RandomForest`, `GBT`) | `notebooks/02_mllib_delay_prediction.ipynb`, `models/temporal/best_delay_model` |
 | **Aşama 3** | Gerçek Zamanlı Veri Akışı: Rötar Salgını | Spark Structured Streaming + Apache Kafka | `notebooks/03_structured_streaming_rotar_salgini.ipynb`, `models/streaming/`, `data/processed/stream_*.parquet` |
-| **Aşama 4** | Veri Sorgulama ve Analizi | Spark SQL (`Temp View`, 5+ anlamlı sorgu) | Ekip üyesi (Aşama 1 Parquet tablolarını `JOIN` eder) |
-| **Aşama 5** | Graf Tabanlı Veri İşleme | GraphFrames (`PageRank`, `Degree`, `ShortestPaths`) | Ekip üyesi (Havalimanı düğüm + rota kenar grafı) |
+| **Aşama 4** | Veri Sorgulama ve Analizi | Spark SQL (`Temp View`, 5+ anlamlı sorgu) | `notebooks/04_spark_sql.ipynb` ve `outputs/04/` |
+| **Aşama 5** | Graf Tabanlı Veri İşleme | GraphFrames (`PageRank`, `Degree`, `ShortestPaths`) | `notebooks/05_graphframes.ipynb` ve `outputs/05/` |
 
 ---
 
@@ -27,6 +42,8 @@
 2. **OpenFlights Airports Reference Dataset** — OpenFlights (GitHub)
    - Link: https://github.com/jpatokal/openflights/blob/master/data/airports.dat
    - Dosya: `data/raw/airports.dat` (Havalimanı adı, şehir, ülke, enlem/boylam — IATA kodu üzerinden entegrasyon)
+
+3. **OpenFlights havayolları** için [kaynak dosyadan](https://github.com/jpatokal/openflights/blob/master/data/airlines.dat) veri setindeki 18 IATA koduna karşılık gelen satırlar `data/raw/airlines.dat` içine alındı. Git blob kimliği `56ae32b2cb1a29db06745d2f650625a706057c47`. OpenFlights verisi [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) kapsamındadır. Bazı IATA kodları tarih boyunca farklı taşıyıcılara tahsis edildiği için rapor adları BTS ve DOT kayıtlarına dayanır.
 
 Detaylı Parquet şema sözleşmesi için [DATA_CONTRACT.md](DATA_CONTRACT.md) dosyasına bakın.
 
@@ -54,7 +71,7 @@ pip install -r requirements.txt
 # 3. Jupyter kernel olarak kaydet
 python -m ipykernel install --user --name ymh421-spark --display-name "Python 3.11 (YMH421 Spark)"
 
-# 4. İki ham dosyayı data/raw/ altına koyduktan sonra Jupyter ve Spark'ı doğrula
+# 4. Üç ham dosyayı data/raw/ altına koyduktan sonra Jupyter ve Spark'ı doğrula
 python -m src.run_notebooks --check
 
 # 5. Sunum için JupyterLab'ı başlat
