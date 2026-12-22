@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :--- |
 | **Aşama 1** | Veri Ön İşleme & MapReduce | PySpark DataFrame + RDD (`map`, `flatMap`, `reduceByKey`) | `notebooks/01_preprocessing_and_mapreduce.ipynb`, `data/processed/*.parquet` |
 | **Aşama 2** | Makine Öğrenmesi (15+ dk Rötar Tahmini ve Dönem Analizi) | Spark MLlib (`Pipeline`, `LogisticRegression`, `DecisionTree`, `RandomForest`, `GBT`) | `notebooks/02_mllib_delay_prediction.ipynb`, `models/temporal/best_delay_model` |
-| **Aşama 3** | Gerçek Zamanlı Veri Akışı | Spark Structured Streaming + Apache Kafka | Ekip üyesi (Aşama 1 Parquet verisini replay eder) |
+| **Aşama 3** | Gerçek Zamanlı Veri Akışı: Rötar Salgını | Spark Structured Streaming + Apache Kafka | `notebooks/03_structured_streaming_rotar_salgini.ipynb`, `models/streaming/`, `data/processed/stream_*.parquet` |
 | **Aşama 4** | Veri Sorgulama ve Analizi | Spark SQL (`Temp View`, 5+ anlamlı sorgu) | Ekip üyesi (Aşama 1 Parquet tablolarını `JOIN` eder) |
 | **Aşama 5** | Graf Tabanlı Veri İşleme | GraphFrames (`PageRank`, `Degree`, `ShortestPaths`) | Ekip üyesi (Havalimanı düğüm + rota kenar grafı) |
 
@@ -133,7 +133,87 @@ Tam veride GBT (derinlik 6, 30 ağaç) 454.413 test seferinde ROC-AUC 0,6554, PR
 
 Kayıtlı model, Parquet tabloları, demo ve çalıştırılmış defterler Git kapsamı dışındadır. Önceki tam deney ve demo için yerel yedek `outputs/archive/before_pyspark_run/pre_v3/` altındadır.
 
-## 5. Klasör Yapısı
+## 5. Aşama 3 · Rötar Salgını
+
+Gerçek 2023 uçuşları olay sırasıyla Kafka'ya yayımlanır. Spark Structured Streaming her havalimanının, şirketin ve ülkenin **ateşini** (gözlenen / beklenen rötar) ve **R sayısını** 15 dakikada bir hesaplar. Her uçuş, kalkışından bir saat önceki canlı bilgi ile Aşama 2'nin donmuş modeli birleştirilerek puanlanır. Kriz çıkınca sistem kaynağını (**sıfırıncı hasta**) arar, akışın kendisi bozulursa kök nedenini söyler.
+
+```text
+BTS 2023 ──► üretici ──► Kafka ──► Spark Structured Streaming ──► Kafka · Parquet · canlı pano
+             sanal saat   4 bölüm   gözcü · pencere · motor · karne
+```
+
+![Canlı pano: 11 Ocak 2023, 18:00 UTC. Gri bant FAA'nın durdurma emri, kırmızı havalimanları beklenenin en az üç katı rötarlı](outputs/figures/stage3_dashboard.jpg)
+
+| Ocak–Ağustos 2023, 454.413 uçuş, kalkıştan 60 dk önceki bilgiyle | Donmuş model | Canlı model |
+|---|---:|---:|
+| ROC-AUC | 0,6554 | **0,7128** |
+| PR-AUC | 0,3611 | **0,4527** |
+| Aynı sayıda alarmla (208.401) yakalanan rötar | %62,9 | **%69,2** |
+| En riskli %10'da gerçek rötar oranı | %44,1 | **%56,2** |
+
+11 Ocak 2023 FAA NOTAM arızasında salgın alarmı 11:40 UTC'de, ülke çapında durdurma emrinden 50 dakika önce çaldı. 18 Nisan 2023 Southwest arızasında şirket alarmı, FAA duyurusundan 41 dakika önce geldi. Aynı alarm bütçesiyle ayarlanan sıradan gecikme alarmı 11 Ocak'ta ancak 15:10 UTC'de çaldı. Sayılar akışın yazdığı dosyalardan hesaplanır ([ölçümler](outputs/metrics/stage3_metrics.json)).
+
+### Sıfırıncı hasta: kök neden teşhisi
+
+Alarm "salgın var" der, teşhis **nereden çıktığını** söyler. İki hastaya bakılır.
+
+- **Uçuş ağı.** Salgın odağını bulmakta kullanılan *tarama istatistiği* (Kulldorff, 1997) her dilimde bütün havalimanı çevrelerini ve şirketleri dener. Odak bir bölge, bir şirket veya bütün ülke olabilir.
+- **Akışın kendisi.** Doktor, Kafka–Spark hattında sekiz aday nedeni denetler ve kaynağa en yakın bozuk halkayı suçlar. Üç adımı (belirti, aday nedenler, karar) AutoDiagn'dan (Demirbaga ve ark., 2022) esinlenir, fikri Hadoop görevlerinden canlı akışa taşır.
+
+Panodaki düğmelerle çalışan akışa canlı arıza verilebilir veya haritada seçilen yerde kurgusal bir fırtına çıkarılabilir. Sistem hangisinin seçildiğini bilmez.
+
+![Deney masası: haritada Dallas'ta kurgusal fırtına (gri), sistemin bulduğu odak (halka) ve aynı anda verilen mesaj selinin teşhisi](outputs/figures/stage3_lab.jpg)
+
+| Sınav | Sonuç |
+|---|---|
+| Haberlere geçmiş 14 olay. Liste ve doğru yanıtlar algoritmadan önce yazıldı | **12 doğru**. Yalnız en ateşli varlığa bakan basit kural 10 |
+| 2023'e rastgele yerleştirilen 750 kurgusal kriz, ilk üç saatte kaynağı bulunanlar | Ülke çapında %83, 400 km'lik fırtına %80, tek şirket %59 |
+| İki günün canlı akışına rastgele sırayla verilen 20 arıza | **20 doğru**, ortanca 3,7 saniyede. Tahminlerin hiçbiri değişmedi (en büyük fark 4·10⁻¹⁶) |
+| Yalnız yığın süresine bakan sıradan izleme, aynı 20 arıza | 6'sında yavaşlama görürdü, nedenini söyleyemezdi |
+
+11 Ocak'ta "sorun ülke çapında" teşhisi alarmla aynı anda, durdurma emrinden 50 dakika önce kesinleşti. 18 Nisan'da kaynağın Southwest olduğu, FAA duyurusundan 26 dakika önce belli oldu.
+
+Teşhis bir ilişkidir, kanıtlanmış neden değildir. Doktorun kuralları 23 Mayıs 2023'te ayarlandı, sınav başka iki günde yapıldı. Arızalar bilinen beş türdendi, gerçek arızalar daha karışık olabilir. Arıza verilmediği hâlde bir kez "Spark ilerlemiyor" dedi. O sırada bilgisayar pildeydi ve Spark gerçekten 12 saniye durmuştu. Ayrıntılar: [sunum defteri](notebooks/03_structured_streaming_rotar_salgini.ipynb) §8, [ölçümler](outputs/metrics/stage3_diagnosis.json).
+
+### Kurulum ve sunum
+
+Canlı gösterim için Drive gerekmez. Üç senaryonun uçuşları ve iki model depoyla gelir (`data/sunum`, 1,2 MB). Yeni bir bilgisayarda sıra: bölüm 3'teki sanal ortam ve paketler, ardından aşağıdaki iki komut. İlki internet ister (yaklaşık 320 MB), sunum internetsiz çalışır. Drive'daki `data/processed` ve `models` klasörleri varsa her zaman onlar kullanılır.
+
+```powershell
+# Java 17, Kafka, Spark-Kafka bağlayıcısı ve Windows dosyalarını kurar, denetler (yönetici izni ve Docker gerekmez)
+python -m src.streaming.setup_env
+
+# Denetler ve sunum defterini açar. Aynı işi sunum.bat dosyasına çift tıklamak da yapar. Ham CSV gerekmez
+python -m src.streaming.setup_env --present
+```
+
+Programlar ve çalışma dosyaları `%USERPROFILE%\ymh421` altında durur, yer `YMH421_HOME` ile değiştirilebilir. İçindeki `kosular` klasörü istendiğinde silinebilir. Kafka sırayla açık olan sunucu, Docker (`docker compose up -d`) ve Docker'sız kurulumda aranır. 9092 portu doluysa `YMH421_KAFKA=127.0.0.1:9192` tanımlayın.
+
+| Komut | İş |
+|---|---|
+| `python -m src.streaming.live` | Defter olmadan canlı koşu ve pano. `--scenario southwest` ikinci kriz gününü, `--scenario sakin` deney için sakin bir günü açar |
+| `python -m src.streaming.broker stop` | Arka planda açık kalan Kafka'yı kapatır |
+| `python -m src.streaming.experiments` | Kusur, yığın boyu ve çökme deneyi (yaklaşık 3 dk) |
+| `python -m src.streaming.live --scenario 2023 --speed max --watermark 2880 --max-offsets 60000 --clock-every 5 --no-dashboard --queries gozcu,motor,karne --run-id tam-2023` | Sekiz ayın tamamı |
+| `python -m src.streaming.evaluate tam-2023` | Koşunun ölçümleri ve ortak Parquet tabloları |
+| `python -m src.streaming.diagnosis krizler` ve `arizalar` | Teşhis sınavları (yaklaşık 1 ve 11 dk) |
+| `python -m src.streaming.train` ve `python -m src.streaming.studies` | Modelin ve ek ölçümlerin yeniden üretilmesi |
+| `python -m src.streaming.pack` | Sunum paketini tam dosyalardan yeniler |
+| `python -m unittest discover -s tests -p "test_streaming_*.py"` | Aşama 3 testleri. Uçtan uca olanlar yalnız Kafka açıkken çalışır |
+
+### Windows'ta karşılaşılan sorunlar
+
+- **Türkçe "İ".** Java, `classic` kelimesini Türkçe Windows'ta `CLASSİC` diye büyütür ve Kafka açılmaz. JVM dili İngilizceye sabitlenir.
+- **Python işçileri.** Spark, Windows'ta her görev için yeni bir Python süreci açar. `applyInPandasWithState` ile bir yığın 12–16 sn sürüyordu, yerleşik pencere işlemleriyle 1–2 sn.
+- **Kontrol noktası.** Varsayılan dosya yöneticisi her yazımda `winutils` çalıştırır. `FileSystemBasedCheckpointFileManager` bu gecikmeyi kaldırır. Kontrol noktası OneDrive klasörüne konmaz.
+- **Kafka konuları silinmez.** Windows'ta konu silmek Kafka'yı durdurur. Her koşu yeni konu adı kullanır.
+- **Pil.** Windows 11, pildeyken arka plan süreçlerini kısar. Ölçümde işlemci 3,3 GHz yerine 1,5 GHz'de kaldı ve akış geriye düştü. Canlı koşu yalnız kendi süreçlerini bu kısıtlamadan çıkarır (`src/streaming/power.py`), sistem ayarı değişmez. Yine de sunumda fişe takın.
+
+[Tasarım ve ön deneyler](docs/asama3/tasarim.md) · [Teknik savunma](notebooks/00_asama_3_teknik_savunma.ipynb) · [Veri sözleşmesi](DATA_CONTRACT.md)
+
+---
+
+## 6. Klasör Yapısı
 
 Repoyu `git clone` ettikten sonra Drive üzerinden paylaşılan büyük dosyalar (`data/processed/`, `models/`, Windows için `tools/`) aşağıdaki yerlere yerleştirilmelidir:
 
@@ -143,15 +223,19 @@ Repoyu `git clone` ettikten sonra Drive üzerinden paylaşılan büyük dosyalar
 │   ├── raw/
 │   │   ├── airports.dat              # GitHub'dan gelir (1,1 MB)
 │   │   └── flights_sample_3m.csv     # [Opsiyonel - Kaggle] Sadece Aşama 1'i yeniden çalıştırmak için
+│   ├── sunum/                        # GitHub'dan gelir (1,2 MB): Aşama 3'ün canlı gösterimi için küçük paket
 │   └── processed/                    # [Drive] Aşama 3, 4 ve 5 için ortak Parquet tabloları
 │       ├── flights_clean.parquet/
 │       ├── flights_ml.parquet/
 │       ├── airports.parquet/
-│       └── airlines.parquet/
+│       ├── airlines.parquet/
+│       ├── stream_predictions.parquet/   # Aşama 3 tahminleri
+│       └── stream_pulse.parquet/         # Aşama 3 salgın nabzı
 ├── models/                           # [Drive] Aşama 2 eğitilmiş Spark MLlib modeli
-│   └── temporal/
-│       ├── best_delay_model/
-│       └── top_airports.json
+│   ├── temporal/
+│   │   ├── best_delay_model/
+│   │   └── top_airports.json
+│   └── streaming/                    # Aşama 3 canlı modeli ve eşikleri
 ├── tools/                            # [Drive - Windows] Spark Parquet yazımı için Hadoop araçları
 │   └── hadoop/
 │       └── bin/
@@ -159,8 +243,10 @@ Repoyu `git clone` ettikten sonra Drive üzerinden paylaşılan büyük dosyalar
 │           └── hadoop.dll
 ├── notebooks/
 │   ├── 00_asama_1_2_teknik_savunma.ipynb
+│   ├── 00_asama_3_teknik_savunma.ipynb
 │   ├── 01_preprocessing_and_mapreduce.ipynb
-│   └── 02_mllib_delay_prediction.ipynb
+│   ├── 02_mllib_delay_prediction.ipynb
+│   └── 03_structured_streaming_rotar_salgini.ipynb
 ├── outputs/
 │   ├── figures/                      # Rapor ve sunum için grafikler
 │   └── metrics/                      # Deney ve model metrik özetleri
@@ -170,7 +256,10 @@ Repoyu `git clone` ettikten sonra Drive üzerinden paylaşılan büyük dosyalar
 │   ├── experiment.py                 # Dönemler, örnekleme, seçim ve metrikler
 │   ├── validation.py                 # Adaylar, eşik eğrisi ve deney kontrolleri
 │   ├── run_notebooks.py              # Sıralı çalıştırma ve çıktı kontrolleri
-│   └── verify_env.py                 # Spark + Java 17 + RDD + Parquet + MLlib ortam doğrulama testi
+│   ├── verify_env.py                 # Spark + Java 17 + RDD + Parquet + MLlib ortam doğrulama testi
+│   └── streaming/                    # Aşama 3: olaylar, üretici, motor, Spark sorguları, teşhis, pano
+├── docker-compose.yml                # Aşama 3 için Kafka (isteğe bağlı)
+├── sunum.bat                         # Sunumu tek tıkla açar (Windows)
 ├── DATA_CONTRACT.md                  # Ekip içi ortak Parquet şema sözleşmesi
 ├── requirements.txt
 └── README.md

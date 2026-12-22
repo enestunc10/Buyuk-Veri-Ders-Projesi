@@ -86,6 +86,61 @@ OpenFlights `airports.dat` kaynağından temizlenmiş ve 3 harfli geçerli `IATA
 
 ---
 
+## Aşama 3'ün ürettiği tablolar
+
+Sekiz aylık akış koşusunun çıktılarıdır. Aşama 4 (`JOIN`) ve Aşama 5 (kenar ağırlığı) doğrudan kullanabilir.
+
+### 5. `stream_predictions.parquet` (kalkıştan 60 dakika önceki bilgiyle tahminler)
+
+| Sütun | Tip | Açıklama |
+| :--- | :--- | :--- |
+| `FLIGHT_ID` | `string` | `FL_DATE\|AIRLINE_CODE\|FL_NUMBER\|ORIGIN\|DEST\|CRS_DEP_TIME` (saat dört haneli) |
+| `FL_DATE`, `AIRLINE_CODE`, `ORIGIN`, `DEST` | `string` | Uçuş bilgileri |
+| `PLAN_TIME` | `long` | Bilginin kesildiği an: planlı kalkış − 60 dk, UTC milisaniye |
+| `P_FROZEN` | `double` | Aşama 2 modelinin rötar olasılığı (sınıf ağırlığı geri alınmış) |
+| `P_LIVE` | `double` | Canlı modelin rötar olasılığı |
+| `K_*`, `V_*`, `S_*`, `U_*` | `double` | Tahmin anındaki 24 canlı özellik: kalkış havalimanı, varış havalimanı, şirket, ülke |
+
+### 6. `stream_pulse.parquet` (salgın nabzı)
+
+Ülke ve şirketler 15 dakikada bir, havalimanları saat başında.
+
+| Sütun | Tip | Açıklama |
+| :--- | :--- | :--- |
+| `SLOT` | `long` | Dilimin başlangıcı, UTC saniye |
+| `KEY` | `string` | `H:ATL` havalimanı, `S:DL` şirket, `U` ülke |
+| `fever`, `fever_lo`, `fever_hi` | `double` | Ateş ve %90 aralığı. 1 = normal |
+| `r`, `r_lo`, `r_hi` | `double` | R sayısı ve %90 aralığı |
+| `late`, `expected`, `departures`, `mean_delay` | `double` | Son 1 saat: rötarlı kalkış, beklenen rötar, kalkış sayısı, ortalama gecikme (dk) |
+| `cancel_rate` | `double` | Son 12 saatin iptal oranı |
+| `alarm_since` | `long` | Alarmın başladığı dilim, alarm yoksa 0 |
+
+```python
+# Aşama 4 örneği: en ateşli saatler ile havalimanı adları
+spark.read.parquet("data/processed/stream_pulse.parquet").createOrReplaceTempView("nabiz")
+spark.sql("""
+    SELECT a.AIRPORT_NAME, timestamp_seconds(n.SLOT) AS saat, round(n.fever, 1) AS ates, n.late
+    FROM nabiz n JOIN airports a ON n.KEY = concat('H:', a.IATA_CODE)
+    WHERE n.expected >= 1 ORDER BY n.fever_lo DESC LIMIT 20
+""").show()
+```
+
+### Kafka konuları
+
+Her koşu kendi adını kullanır: `ucus-olaylari-<koşu>`, `tahminler-<koşu>`, `karantina-<koşu>`. Anahtar uçuş kimliğidir.
+
+| Olay (`EVENT`) | `EVENT_TIME` (UTC ms) | `DELAY` |
+| :--- | :--- | :--- |
+| `PLAN` | planlı kalkış − 60 dk | boş |
+| `KALKTI` | gerçek kalkış | kalkış gecikmesi (dk) |
+| `ROTAR` | planlı kalkış + 15 dk, uçak hâlâ yerdeyse | boş |
+| `INDI` | gerçek iniş | varış gecikmesi (dk) |
+| `VARIS_ROTARI` | planlı varış + 15 dk, uçak hâlâ inmediyse | boş |
+| `IPTAL` | planlı kalkış (varsayım) | boş |
+| `SAAT` | her dakika, her bölüme | boş |
+
+---
+
 ## Modelle veri alışverişi
 
 Tam çalıştırmada ikinci defter `models/temporal/` altına modeli ve aynı eğitime ait `top_airports.json` dosyasını yazar. `temporal_v3` ana modeli A stratejisiyle çalışır. B yalnız doğrulama kontrolüdür. Modelin `probability[1]` alanı pozitif sınıfın sıralama skorudur. Sınıf ağırlıklı eğitim nedeniyle doğrudan kalibre edilmiş olasılık gibi kullanılmamalıdır. Uyarı kararı `prediction` sütunundadır. `validation_f1_optimum` akışta uygulanmaz. Eğitimdeki grupları korumak için dizileri akış verisinden tekrar hesaplamayın. Önceki model ve demo dosyaları bu çiftle karıştırılmamalıdır.
