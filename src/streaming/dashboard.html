@@ -16,7 +16,7 @@ body { margin: 0; }
 body {
   background: var(--paper); color: var(--ink);
   font: 14px/1.35 Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", sans-serif;
-  display: grid; grid-template-rows: auto minmax(388px, 1fr) auto auto auto; min-height: 100vh;
+  display: grid; grid-template: auto minmax(388px, 1fr) auto auto auto / minmax(0, 1fr); min-height: 100vh;
 }
 header { display: flex; align-items: baseline; gap: 18px; padding: 12px 20px 4px; }
 h1 { font-size: 21px; font-weight: 600; margin: 0; white-space: nowrap; }
@@ -99,7 +99,7 @@ td i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margi
 }
 @media (max-width: 880px) {
   main { grid-template-columns: 1fr; } #readings { padding: 0 20px; } #tables { grid-template-columns: 1fr 1fr; }
-  #pipeline { flex-wrap: wrap; } #pipeline div { flex: 1 0 24%; }
+  #pipeline { flex-wrap: wrap; overflow: hidden; } #pipeline div { flex: 1 0 24%; }
 }
 </style>
 </head>

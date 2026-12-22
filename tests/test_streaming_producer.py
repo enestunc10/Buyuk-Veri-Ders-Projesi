@@ -140,6 +140,20 @@ class InterventionTests(unittest.TestCase):
         stream.run()
         return stream.producer
 
+    def test_a_starting_producer_does_not_look_finished(self):
+        stream, seen, start = replay(CLEAN), [], threading.Thread.start
+        stream.speed, stream.producer = None, FakeKafka()
+
+        def watched(thread):
+            seen.append(stream.finished)  # izleyici tam bu anda bakarsa doktor akışı bitmiş sayardı
+            start(thread)
+
+        with patch.object(threading.Thread, "start", watched):
+            stream.start()
+        self.assertEqual(seen, [False])
+        stream.stop()
+        self.assertTrue(stream.finished)
+
     def test_tally_counts_what_was_really_sent(self):
         stream = replay()
         kafka = self.published(stream)

@@ -211,8 +211,9 @@ class Replay:
             self.error = str(error)
 
     def start(self):
-        self._thread = threading.Thread(target=self.run, name="uretici", daemon=True)
-        self._thread.start()
+        thread = threading.Thread(target=self.run, name="uretici", daemon=True)
+        thread.start()
+        self._thread = thread  # başladıktan sonra: yoksa izleyici henüz başlamamış yayını bitmiş sanabilir
         return self
 
     def stop(self):
