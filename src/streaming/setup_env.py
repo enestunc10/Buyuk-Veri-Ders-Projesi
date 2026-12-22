@@ -24,6 +24,7 @@ from pathlib import Path
 
 from src.config import AIRPORTS_PARQUET, BEST_MODEL_DIR, FLIGHTS_CLEAN_PARQUET, PROJECT_ROOT, TOOLS_DIR
 from src.streaming import broker
+from src.streaming.paths import spark_environment
 from src.streaming.settings import BOOTSTRAP, HOME, JARS_DIR, JDK_DIR, KAFKA_DIR, PACK, STREAM_MODELS_DIR, packed
 
 NOTEBOOK = "notebooks/03_structured_streaming_rotar_salgini.ipynb"
@@ -160,6 +161,7 @@ def present(options=()):
     environment = dict(os.environ)
     if (JDK_DIR / "bin").exists():  # aynı pencerede açılan Aşama 1-2 defterleri de bu Java'yı kullansın
         environment.update(JAVA_HOME=str(JDK_DIR), PATH=str(JDK_DIR / "bin") + os.pathsep + os.environ.get("PATH", ""))
+    environment.update(spark_environment(HOME, sys.prefix))
     with tempfile.TemporaryDirectory(prefix="ymh421_") as root:
         folder = Path(root) / "kernels" / "ymh421-spark"
         folder.mkdir(parents=True)

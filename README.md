@@ -204,6 +204,7 @@ Programlar ve çalışma dosyaları `%USERPROFILE%\ymh421` altında durur, yer `
 ### Windows'ta karşılaşılan sorunlar
 
 - **Türkçe "İ".** Java, `classic` kelimesini Türkçe Windows'ta `CLASSİC` diye büyütür ve Kafka açılmaz. JVM dili İngilizceye sabitlenir.
+- **Klasör adında Türkçe harf.** Proje `Masaüstü` altındaysa veya kullanıcı adı Türkçe harf içeriyorsa Spark `Java gateway process exited` diyerek açılmıyor, Kafka da verisini yanlış adlı bir klasöre yazıyordu. Java başlatma komutunu 1254, Windows konsolu 857 kod sayfasıyla okuyor. Canlı koşu ikisini de düzeltir (`src/streaming/paths.py`). Aşama 1–2 defterleri `sunum.bat` ile açılınca aynı düzeltmeden yararlanır.
 - **Python işçileri.** Spark, Windows'ta her görev için yeni bir Python süreci açar. `applyInPandasWithState` ile bir yığın 12–16 sn sürüyordu, yerleşik pencere işlemleriyle 1–2 sn.
 - **Kontrol noktası.** Varsayılan dosya yöneticisi her yazımda `winutils` çalıştırır. `FileSystemBasedCheckpointFileManager` bu gecikmeyi kaldırır. Kontrol noktası OneDrive klasörüne konmaz.
 - **Kafka konuları silinmez.** Windows'ta konu silmek Kafka'yı durdurur. Her koşu yeni konu adı kullanır.

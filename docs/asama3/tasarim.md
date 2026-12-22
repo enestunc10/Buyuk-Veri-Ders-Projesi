@@ -198,7 +198,7 @@ Panodan çalışan akışa beş arızadan biri verilebilir veya haritada seçile
 
 **Deney.** Üçüncü senaryo, 23 Mayıs 2023, sakin bir gündür. Sınıf haritada bir yer ve bir arıza seçer, sistem ikisini de kendi bulur.
 
-**Taşınabilirlik.** Canlı gösterimin gereksindiği uçuşlar ve modeller depoyla gelir (`data/sunum`, 1,2 MB), Drive gerekmez. Kafka üç yoldan bulunur: açık olan, Docker, Docker'sız. Çalışma dosyaları OneDrive dışında `%USERPROFILE%\ymh421` altında durur. Java'nın dili İngilizceye sabitlenir, çünkü Türkçe Windows'ta Kafka "İ" harfi yüzünden açılmıyor. Kafka konuları silinmez, her koşu yeni konu adı kullanır, çünkü Windows'ta konu silmek Kafka'yı çökertiyor.
+**Taşınabilirlik.** Canlı gösterimin gereksindiği uçuşlar ve modeller depoyla gelir (`data/sunum`, 1,2 MB), Drive gerekmez. Kafka üç yoldan bulunur: açık olan, Docker, Docker'sız. Çalışma dosyaları OneDrive dışında `%USERPROFILE%\ymh421` altında durur. Java'nın dili İngilizceye sabitlenir, çünkü Türkçe Windows'ta Kafka "İ" harfi yüzünden açılmıyor. `Masaüstü` gibi Türkçe harfli klasörlerde Spark'ın betiği ile Java farklı kod sayfası kullanıyor, bu da düzeltilir. Kafka konuları silinmez, her koşu yeni konu adı kullanır, çünkü Windows'ta konu silmek Kafka'yı çökertiyor.
 
 ## 9. Dosyalar
 

@@ -8,6 +8,7 @@ import os
 import platform
 
 import pyarrow.parquet as pq
+import pyspark
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, IntegerType, LongType, StringType, StructField, StructType
 
@@ -15,6 +16,7 @@ from src.config import AIRPORTS_PARQUET, CRITICAL_DELAY_MIN
 from src.spark_utils import create_spark_session
 from src.streaming.engine import FEATURE_NAMES, FEATURES, ROLE_FEATURES, ROLES, SUMS
 from src.streaming.events import KINDS
+from src.streaming.paths import spark_environment
 from src.streaming.power import full_speed
 from src.streaming.settings import (
     BOOTSTRAP, FUTURE_TOLERANCE_MIN, HOME, JARS_DIR, JDK_DIR, PARTITIONS, SLOT_MIN, VERDICT_MIN, WATERMARK_MIN, packed,
@@ -37,6 +39,7 @@ def spark_session(app_name, cores=None, memory="3g", extra=None):
     """Kafka bağlayıcısı ve Windows'ta akıcı kontrol noktası ayarlarıyla SparkSession."""
     if (JDK_DIR / "bin").exists():
         os.environ["JAVA_HOME"] = str(JDK_DIR)  # PySpark 3.5 daha yeni Java sürümleriyle çalışmaz
+    os.environ.update(spark_environment(HOME, pyspark.__file__, os.environ.get("JAVA_HOME", "")))
     (HOME / "tmp").mkdir(parents=True, exist_ok=True)
     cores = cores or min(os.cpu_count() or 4, 8)
     settings = {

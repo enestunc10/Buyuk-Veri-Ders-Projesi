@@ -13,6 +13,7 @@ import uuid
 from dataclasses import dataclass
 
 from src.config import PROJECT_ROOT
+from src.streaming.paths import property_text
 from src.streaming.power import full_speed
 from src.streaming.settings import BOOTSTRAP, HOME, JDK_DIR, KAFKA_DIR, PARTITIONS
 
@@ -119,7 +120,7 @@ def _start_native(bootstrap):
         "process.roles=broker,controller", "node.id=1", f"controller.quorum.voters=1@{host}:{port + 1}",
         f"listeners=PLAINTEXT://{host}:{port},CONTROLLER://{host}:{port + 1}",
         f"advertised.listeners=PLAINTEXT://{host}:{port}", "controller.listener.names=CONTROLLER",
-        "listener.security.protocol.map=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT", f"log.dirs={logs.as_posix()}",
+        "listener.security.protocol.map=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT", f"log.dirs={property_text(logs.as_posix())}",
         f"num.partitions={PARTITIONS}", "offsets.topic.replication.factor=1",
         "transaction.state.log.replication.factor=1", "transaction.state.log.min.isr=1",
         "group.initial.rebalance.delay.ms=0",
