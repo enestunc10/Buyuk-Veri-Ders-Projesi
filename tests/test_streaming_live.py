@@ -1,9 +1,11 @@
 """Canlı koşu: karne, yığın tekrarı ve uçtan uca değişmezlik."""
 
+import io
 import json
 import tempfile
 import unittest
 import uuid
+from contextlib import redirect_stdout
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -15,7 +17,7 @@ from src.streaming.experiments import invariance
 from src.streaming.live import read_pulse
 from src.streaming.scorecard import BINS, Scorecard, roc_auc
 from src.streaming.settings import BOOTSTRAP, JDK_DIR, STREAM_MODELS_DIR
-from src.streaming.show import accounting, focus_table
+from src.streaming.show import accounting, focus_table, watch_fault, watch_storm
 from src.streaming.sinks import BatchState, WindowSink, closing_lags
 
 TRAINED = (STREAM_MODELS_DIR / "reference.json").exists() and JDK_DIR.exists()
@@ -96,7 +98,17 @@ class BatchStateTests(unittest.TestCase):
 
 
 class NotebookTableTests(unittest.TestCase):
-    """Defterdeki teşhis tabloları."""
+    """Defterdeki teşhis tabloları ve deney hücreleri."""
+
+    def test_an_experiment_after_the_stream_says_what_to_do(self):
+        ended = SimpleNamespace(replay=SimpleNamespace(finished=True), doctor=SimpleNamespace(log=[], episode=None),
+                                lab=SimpleNamespace(storm=lambda center: 0, fault=lambda name: False))
+        for watch, what in ((watch_storm, "DFW"), (watch_fault, "yavas")):
+            said = io.StringIO()
+            with redirect_stdout(said):
+                watch(ended, what)
+            self.assertIn("Akış bitti", said.getvalue())
+            self.assertIn("8.3", said.getvalue())
 
     def test_focus_table_keeps_only_real_changes(self):
         start = int(pd.Timestamp("2023-05-23 13:00").timestamp())

@@ -12,7 +12,7 @@ from pyspark.sql import functions as F
 
 from src.config import BEST_MODEL_DIR, PRE_FLIGHT_NUMERIC_COLS, RANDOM_SEED
 from src.experiment import balanced_weights
-from src.streaming.settings import packed
+from src.streaming.settings import DELAY_RULE, packed
 
 CATEGORICAL = ["AIRLINE_CODE", "ORIGIN_GRP", "DEST_GRP", "DEP_TIME_BLOCK", "SEASON"]
 GBT_SETTINGS = dict(maxDepth=6, maxIter=30)  # Aşama 2'de 2022 doğrulamasıyla seçilen ayar
@@ -50,7 +50,7 @@ class FrozenModel:
     def stage2(cls):
         folder = packed(BEST_MODEL_DIR.parent)
         reference = json.loads((folder / "top_airports.json").read_text(encoding="utf-8"))
-        if reference.get("delay_rule") != "ARR_DELAY > 15":
+        if reference.get("delay_rule") != DELAY_RULE:
             import warnings
             warnings.warn("Eski sunum modeli ≥15 dk ile eğitildi. >15 dk için tam_analiz.bat çalıştırın.",
                           RuntimeWarning, stacklevel=2)

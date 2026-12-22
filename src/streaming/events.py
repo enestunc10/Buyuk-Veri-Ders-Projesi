@@ -5,7 +5,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from src.config import AIRPORTS_PARQUET, BEST_MODEL_DIR, FLIGHTS_CLEAN_PARQUET
-from src.streaming.settings import HORIZON_MIN, TIME_ZONE_FIXES, VERDICT_MIN, packed
+from src.streaming.settings import HORIZON_MIN, TIME_ZONE_FIXES, VERDICT_MIN, model_pair, packed
 
 SCHEDULE = ["FLIGHT_ID", "FL_DATE", "AIRLINE_CODE", "ORIGIN", "DEST", "CRS_DEP_TIME", "CRS_ELAPSED_TIME", "DISTANCE"]
 COLUMNS = ["EVENT_ID", "EVENT", "EVENT_TIME", *SCHEDULE, "DELAY"]
@@ -17,7 +17,7 @@ MINUTE = 60_000  # ms
 
 def require_data():
     """Eksik dosyayı, nereden geleceğini söyleyerek bildir."""
-    model = packed(BEST_MODEL_DIR.parent)
+    model, _ = model_pair()
     needed = [packed(FLIGHTS_CLEAN_PARQUET), packed(AIRPORTS_PARQUET), model / BEST_MODEL_DIR.name, model / "top_airports.json"]
     missing = [str(path) for path in needed if not path.exists()]
     if missing:

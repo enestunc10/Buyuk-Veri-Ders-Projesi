@@ -28,6 +28,66 @@ class ResolveTests(unittest.TestCase):
             self.assertEqual(settings.packed(full), full)
 
 
+class PairTests(unittest.TestCase):
+    """Donmuş ve canlı model birlikte eğitilir. Eşi olmayan veya eski sınırla eğitilen model, paketteki çiftin önüne geçmez."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        self.full, self.small = ((place / "temporal", place / "streaming") for place in (root, root / "paket"))
+        for name, value in (("BEST_MODEL_DIR", self.full[0] / "best_delay_model"), ("STREAM_MODELS_DIR", self.full[1]),
+                            ("PACK", root / "paket")):
+            patcher = patch.object(settings, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def put(self, folder, uid, rule="ARR_DELAY > 15"):
+        folder.mkdir(parents=True)
+        if folder.name == "temporal":
+            (folder / "top_airports.json").write_text(json.dumps({"pipeline_uid": uid, "delay_rule": rule}), encoding="utf-8")
+        else:
+            (folder / "reference.json").write_text(json.dumps({"frozen_uid": uid}), encoding="utf-8")
+            (folder / "usual.json").write_text("{}", encoding="utf-8")
+
+    def test_matching_full_models_win(self):
+        for folder in self.full:
+            self.put(folder, "yeni")
+        for folder in self.small:
+            self.put(folder, "paket")
+        self.assertEqual(settings.model_pair(), self.full)
+
+    def test_stage_two_model_without_its_partner_leaves_the_place_to_the_pack(self):
+        self.put(self.full[0], "ekip arkadaşının modeli")
+        for folder in self.small:
+            self.put(folder, "paket")
+        self.assertEqual(settings.model_pair(), self.small)
+
+    def test_models_of_different_trainings_are_never_mixed(self):
+        self.put(self.full[0], "bugünkü eğitim")
+        self.put(self.full[1], "geçen haftaki eğitim")
+        for folder in self.small:
+            self.put(folder, "paket")
+        self.assertEqual(settings.model_pair(), self.small)
+
+    def test_models_of_the_old_delay_rule_leave_the_place_to_the_pack(self):
+        self.put(self.full[0], "eski", rule=None)
+        self.put(self.full[1], "eski")
+        self.assertEqual(settings.model_pair(), self.full)  # paket yoksa eski çift yine çalışır
+        for folder in self.small:
+            self.put(folder, "paket")
+        self.assertEqual(settings.model_pair(), self.small)
+
+    def test_folder_left_empty_by_an_interrupted_training_is_ignored(self):
+        self.full[0].mkdir(parents=True)
+        for folder in self.small:
+            self.put(folder, "paket")
+        self.assertEqual(settings.model_pair(), self.small)
+
+    def test_missing_models_are_reported_by_their_full_path(self):
+        self.assertEqual(settings.model_pair(), self.full)
+
+
 @unittest.skipUnless(PACKED, "Sunum paketi oluşturulmamış: python -m src.streaming.pack")
 class PackTests(unittest.TestCase):
     def test_pack_holds_everything_the_demo_opens(self):

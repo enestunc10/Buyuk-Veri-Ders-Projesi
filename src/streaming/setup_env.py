@@ -25,7 +25,7 @@ from pathlib import Path
 from src.config import AIRPORTS_PARQUET, BEST_MODEL_DIR, FLIGHTS_CLEAN_PARQUET, PROJECT_ROOT, TOOLS_DIR
 from src.streaming import broker
 from src.streaming.paths import spark_environment
-from src.streaming.settings import BOOTSTRAP, HOME, JARS_DIR, JDK_DIR, KAFKA_DIR, PACK, STREAM_MODELS_DIR, packed
+from src.streaming.settings import BOOTSTRAP, HOME, JARS_DIR, JDK_DIR, KAFKA_DIR, PACK, model_pair, packed
 
 NOTEBOOK = "notebooks/03_structured_streaming_rotar_salgini.ipynb"
 KAFKA = "3.9.2"
@@ -136,9 +136,10 @@ def check():
         packages = (False, f"{error.name} eksik: pip install -r requirements.txt")
     java = (JDK_DIR / "bin").exists()
     docker = broker.docker_ready()
+    temporal, streaming = model_pair()
 
     def source(path, drive):
-        return "sunum paketi (depoda)" if packed(path).is_relative_to(PACK) else drive
+        return "sunum paketi (depoda)" if path.is_relative_to(PACK) else drive
 
     return [
         ("Python 3.11", sys.version_info[:2] == (3, 11), sys.version.split()[0]),
@@ -149,10 +150,9 @@ def check():
          "açık" if broker.port_open(BOOTSTRAP) else "Docker" if docker else "Docker'sız" if broker.native_ready() else "yok"),
         ("Windows dosyaları", hadoop_ready(), "tools/hadoop/bin"),
         ("Aşama 1 tabloları", packed(FLIGHTS_CLEAN_PARQUET).exists() and packed(AIRPORTS_PARQUET).exists(),
-         source(FLIGHTS_CLEAN_PARQUET, "data/processed")),
-        ("Aşama 2 modeli", (packed(BEST_MODEL_DIR.parent) / BEST_MODEL_DIR.name).exists(),
-         source(BEST_MODEL_DIR.parent, "models/temporal")),
-        ("Canlı model", (packed(STREAM_MODELS_DIR) / "usual.json").exists(), source(STREAM_MODELS_DIR, "models/streaming")),
+         source(packed(FLIGHTS_CLEAN_PARQUET), "data/processed")),
+        ("Aşama 2 modeli", (temporal / BEST_MODEL_DIR.name).exists(), source(temporal, "models/temporal")),
+        ("Canlı model", (streaming / "usual.json").exists(), source(streaming, "models/streaming")),
     ]
 
 

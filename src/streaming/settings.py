@@ -1,9 +1,10 @@
 """Aşama 3'ün zaman, motor ve dosya ayarları."""
 
+import json
 import os
 from pathlib import Path
 
-from src.config import DATA_DIR, DELAY_THRESHOLD_MIN, MODELS_DIR, PROCESSED_DIR
+from src.config import BEST_MODEL_DIR, DATA_DIR, DELAY_THRESHOLD_MIN, MODELS_DIR, PROCESSED_DIR
 
 # --- Olay zamanı ---
 SLOT_MIN = 15                             # Dilim uzunluğu (tumbling window)
@@ -46,6 +47,7 @@ RUNS_DIR = HOME / "kosular"
 
 # --- Model ve ekiple paylaşılan tablolar ---
 STREAM_MODELS_DIR = MODELS_DIR / "streaming"
+DELAY_RULE = f"ARR_DELAY > {DELAY_THRESHOLD_MIN:.0f}"  # Modelin yanındaki top_airports.json bunu taşır
 PREDICTIONS_PARQUET = PROCESSED_DIR / "stream_predictions.parquet"
 PULSE_PARQUET = PROCESSED_DIR / "stream_pulse.parquet"
 
@@ -57,6 +59,25 @@ def packed(path):
     """Tam dosya varsa onu, yoksa paketteki küçük kopyasını ver."""
     small = PACK / path.name
     return small if small.exists() and not path.exists() else path
+
+
+def model_pair():
+    """Donmuş ve canlı model birlikte eğitilir, birlikte kullanılır. Döndürür: (temporal, streaming) klasörleri.
+
+    Ekibin tam dosyaları önceliklidir. Biri eksikse, ikisi ayrı eğitimlerdense veya eski rötar sınırıyla eğitildilerse
+    yerlerini sunum paketindeki çifte bırakırlar.
+    """
+    def fitness(pair):
+        frozen, live, usual = pair[0] / "top_airports.json", pair[1] / "reference.json", pair[1] / "usual.json"
+        if not (frozen.exists() and live.exists() and usual.exists()):
+            return 0
+        frozen, live = (json.loads(path.read_text(encoding="utf-8")) for path in (frozen, live))
+        if frozen["pipeline_uid"] != live["frozen_uid"]:
+            return 0
+        return 2 if frozen.get("delay_rule") == DELAY_RULE else 1
+
+    full, small = (BEST_MODEL_DIR.parent, STREAM_MODELS_DIR), (PACK / "temporal", PACK / "streaming")
+    return max((full, small), key=fitness)  # eşitlikte tam dosyalar
 
 
 # OpenFlights'ta saat dilimi eksik. Tarifedeki yerel varış saatlerinden çözüldü.

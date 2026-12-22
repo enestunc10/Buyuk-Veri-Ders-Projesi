@@ -103,8 +103,17 @@ def _wait(run, question, seconds):
     return None, time.monotonic() - began
 
 
+def _ended(run):
+    """Akış bittiyse deney yapılamaz. Ne yapılacağını söyle."""
+    if run.replay is None or run.replay.finished:
+        print("Akış bitti. Deney için 8.3'ün ilk hücresini yeniden çalıştırın, ardından bu hücreye üç dakika içinde gelin.")
+        return True
+
+
 def watch_storm(run, center, seconds=60):
     """Kurgusal fırtınayı başlat ve sistemin yerini bulmasını izle."""
+    if _ended(run):
+        return
     flights = run.lab.storm(center)
     if not flights:
         return print(f"{center} çevresinde önümüzdeki saatlerde uçuş yok.")
@@ -125,6 +134,8 @@ def watch_storm(run, center, seconds=60):
 
 def watch_fault(run, name, seconds=40):
     """Arızayı ver ve doktorun teşhisini bekle."""
+    if _ended(run):
+        return
     already = len(run.doctor.log) + bool(run.doctor.episode)
     if not run.lab.fault(name):
         return print("Şu an arıza verilemiyor, süren arızanın bitmesini bekleyin.")

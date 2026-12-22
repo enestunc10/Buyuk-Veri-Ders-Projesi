@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import pandas as pd
 from pyspark.sql import functions as F
 
+from src.config import BEST_MODEL_DIR
 from src.streaming import broker, history, jobs
 from src.streaming.doctor import Doctor
 from src.streaming.engine import AlarmRule, Epidemic
@@ -25,7 +26,7 @@ from src.streaming.hub import Hub
 from src.streaming.lab import Lab
 from src.streaming.power import full_speed
 from src.streaming.producer import CLEAN, Chaos, Replay
-from src.streaming.settings import BOOTSTRAP, DEFAULT_SPEED, RUNS_DIR, STREAM_MODELS_DIR, WATERMARK_MIN, packed
+from src.streaming.settings import BOOTSTRAP, DEFAULT_SPEED, PACK, RUNS_DIR, STREAM_MODELS_DIR, WATERMARK_MIN, model_pair
 from src.streaming.sinks import EngineSink, ScoreSink, WatchSink, WindowSink, write_json
 from src.streaming.static_model import FrozenModel, load_pipeline
 
@@ -75,7 +76,9 @@ class LiveRun:
     # 1. Kafka, Spark, modeller ve sıcak başlangıç
     def prepare(self, spark=None):
         require_data()
-        models = packed(STREAM_MODELS_DIR)
+        temporal, models = model_pair()
+        if models.is_relative_to(PACK) and (BEST_MODEL_DIR.exists() or STREAM_MODELS_DIR.exists()):
+            print("models/ klasöründeki iki model eksik, eski veya ayrı eğitimlerden. Sunum paketindeki çift kullanılıyor.")
         if not all((models / name).exists() for name in ("reference.json", "usual.json")):
             raise FileNotFoundError(f"Canlı model yok: {STREAM_MODELS_DIR}\nDrive'dan models/streaming klasörünü kopyalayın "
                                     "veya eğitin: python -m src.streaming.train")
@@ -86,7 +89,7 @@ class LiveRun:
         self.reference = json.loads((models / "reference.json").read_text(encoding="utf-8"))
         self.spark = spark or jobs.spark_session("YMH421-Stage3-RotarSalgini")
         self.airports = jobs.airport_table(self.spark)
-        self.frozen = FrozenModel.stage2()
+        self.frozen = FrozenModel.load(temporal)
         if self.reference["frozen_uid"] != self.frozen.model.uid:
             raise ValueError("Canlı model farklı bir Aşama 2 modeliyle eğitilmiş. python -m src.streaming.train ile yenileyin.")
         self.live_model = load_pipeline(models / "live_model")
