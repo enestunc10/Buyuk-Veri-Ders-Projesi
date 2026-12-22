@@ -1,0 +1,4 @@
+sunum.bat text eol=crlf
+
+# Model dosyalarının yanında sağlama toplamı (.crc) durur. Satır sonu çevrilirse Spark dosyayı bozuk sayar.
+data/sunum/** -text
