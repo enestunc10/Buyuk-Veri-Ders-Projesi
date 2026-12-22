@@ -11,70 +11,62 @@
   "aggregate_query_benchmark": {
     "CSV": {
       "seconds": [
-        0.989552699998967,
-        0.9308636999994633,
-        0.9115769,
-        0.8946892000003572
+        1.3066325999971014,
+        1.2907450999773573,
+        1.403355799993733,
+        1.2791458999854513
       ],
-      "mean_sec": 0.9316706249996969,
-      "median_sec": 0.9212202999997317
+      "mean_sec": 1.3199698499884107,
+      "median_sec": 1.2986888499872293
     },
     "Parquet": {
       "seconds": [
-        0.47303029999966384,
-        0.36203589999968244,
-        0.33872559999872465,
-        0.33173830000123417
+        0.5905109999876004,
+        0.7207181000267155,
+        0.6237912999931723,
+        0.574333900003694
       ],
-      "mean_sec": 0.3763825249998263,
-      "median_sec": 0.35038074999920354
+      "mean_sec": 0.6273385750027956,
+      "median_sec": 0.6071511499903863
     }
   },
   "yearly_weighted_delay_rate_pct": {
-    "2019": 19.03,
-    "2020": 9.8,
-    "2021": 17.24,
-    "2022": 21.04,
-    "2023": 23.03
+    "2019": 18.4,
+    "2020": 9.38,
+    "2021": 16.6,
+    "2022": 20.32,
+    "2023": 22.29
   },
   "jan_aug": [
     {
       "Year": 2019,
       "Jan_Aug_Count": 492777,
-      "Jan_Aug_Delayed": 100432,
-      "Jan_Aug_Rate": 20.3808
+      "Jan_Aug_Delayed": 97263,
+      "Jan_Aug_Rate": 19.7377
     },
     {
       "Year": 2020,
       "Jan_Aug_Count": 307067,
-      "Jan_Aug_Delayed": 31814,
-      "Jan_Aug_Rate": 10.3606
+      "Jan_Aug_Delayed": 30532,
+      "Jan_Aug_Rate": 9.9431
     },
     {
       "Year": 2021,
       "Jan_Aug_Count": 378554,
-      "Jan_Aug_Delayed": 65153,
-      "Jan_Aug_Rate": 17.211
+      "Jan_Aug_Delayed": 62784,
+      "Jan_Aug_Rate": 16.5852
     },
     {
       "Year": 2022,
       "Jan_Aug_Count": 444607,
-      "Jan_Aug_Delayed": 97109,
-      "Jan_Aug_Rate": 21.8415
+      "Jan_Aug_Delayed": 93947,
+      "Jan_Aug_Rate": 21.1303
     },
     {
       "Year": 2023,
       "Jan_Aug_Count": 454413,
-      "Jan_Aug_Delayed": 104659,
-      "Jan_Aug_Rate": 23.0317
+      "Jan_Aug_Delayed": 101294,
+      "Jan_Aug_Rate": 22.2912
     }
-  ],
-  "execution": {
-    "engine": "Apache Spark 3.5.10",
-    "driver": "PySpark 3.5.10, Python 3.11.3, local[*] (8 cores)",
-    "java": "17.0.12",
-    "notebook_executed": true,
-    "kernel": "ipykernel.inprocess",
-    "transport": "Local batch I/O for Py4J and Spark workers (no Jupyter TCP server)"
-  }
+  ]
 }

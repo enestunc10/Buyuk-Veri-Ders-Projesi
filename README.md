@@ -19,7 +19,7 @@
 
 Proje hedefi `ARR_DELAY > 15`. 2.913.802 ölçümden 515.289'u pozitiftir. Tam 15 dakika olan 18.574 uçuş negatiftir. Kritik kalkış alarmı `DEP_DELAY > 60`. Kayan pencere 60 dakika, adım 15 dakikadır.
 
-**Eski deneyler** Aşağıdaki tarihsel ML ölçümleri, 00 numaralı savunma notları ve depodaki hazır Spark modelleri eski ≥15 dk etiketine aittir. Yeni eşikle raporlama yapmadan önce tam eğitimi tamamlayın. Yeni modelin `top_airports.json` dosyasında `delay_rule` alanı bulunur. 04 ve 05 içindeki kayıtlı çıktılar önceki koşudandır. Yeni koşunun defterleri `outputs/notebooks/` altına yazılır.
+**Güncel sonuçlar** Modeller, ölçümler, grafikler ve 00 numaralı savunma notları 22 Aralık 2026'da bu sınırla yeniden üretildi. Yalnız `16 Aralık 2026` bölümü ve `outputs/archive/` eski ≥15 dk etiketine aittir. Modelin sınırı `top_airports.json` dosyasındaki `delay_rule` alanında yazar. `models/` klasörünüzde eski veya eşi eksik bir model varsa canlı gösterim depodaki güncel çifti (`data/sunum`) kullanır. Tam çalıştırmanın defterleri `outputs/notebooks/` altına yazılır.
 
 ## 1. Proje Kapsamı ve Ekip İş Bölümü
 
@@ -142,7 +142,20 @@ Tablodaki eğitim sayıları A ve B stratejileri içindir. C, 1 Mart 2020 – 31
 
 Yıllar arası karşılaştırma her yılın ilk sekiz ayını kapsar. CSV ve Parquet için önceden belirlenmiş şemalarla aynı toplulaştırma sorgusunun sonuçları kontrol edilir. Birer ısınma sonrasındaki dört süre, ortalama ve medyan JSON'a yazılır.
 
-### 16 Aralık 2026 · temporal_v3
+### 22 Aralık 2026 · 15 dakikadan fazla sınırıyla yeniden eğitim
+
+Etiket `ARR_DELAY > 15` olunca 01 ve 02 numaralı defterler tam veriyle, ardından Aşama 3'ün modeli ve bütün ölçümleri yeniden üretildi (`python -m src.run_notebooks --full`, `python -m src.streaming.train`). Ortam: PySpark 3.5.10, Java 17, Python 3.11.9 ve standart Jupyter çekirdeği.
+
+| 454.413 test seferi | Eski etiket, GBT 6×30 | Yeni etiket, GBT 4×30 |
+|---|---:|---:|
+| Rötar oranı | %23,03 | %22,29 |
+| ROC-AUC | 0,6554 | 0,6513 |
+| PR-AUC | 0,3611 | 0,3469 |
+| Rötar F1 | 0,4209 | 0,4109 |
+
+2022 seçiminde 4×30 ve 6×30 (derinlik × ağaç sayısı) neredeyse berabere kaldı: 0,645397 ve 0,645390. Kural en yüksek doğrulama puanını seçtiği için 4×30 alındı, 2023 sonucuna bakılarak değiştirilmedi. Eski 6×30 modelinin kayıtlı tahminleri yeni etiketle ölçülünce ROC-AUC 0,6563 çıkıyor. Yani puandaki düşüş etiketten değil, seçilen ayardan geliyor.
+
+### 16 Aralık 2026 · temporal_v3 (eski ≥15 dk etiketi)
 
 İlk defterin işleme kodu korundu. Kayıtlı Parquet tabloları kullanıldı. Dört RDD özetinin değerleri demo ve tam veride ayrıca kontrol edildi. İkinci defterin eğitim ve değerlendirme işlemleri PySpark 3.5.10 ve Java 17.0.12 ile yerel olarak yürütüldü. Python 3.13.2 ve IPython kullanıldı. Bu doğrulama oturumunda standart Jupyter TCP bağlantısı kurulamadığından süreçler arası yerel aktarım, gruplar halinde çalıştırılan doğrulama deneyleri ve MLlib'in JVM model okuyucusu kullanıldı. Deney süreleri aynı ortamda bile yüke göre değişebilir. Sunum bilgisayarında `--check` ile canlı çekirdek bağlantısı ayrıca sınanmalıdır.
 
@@ -163,10 +176,10 @@ BTS 2023 ──► üretici ──► Kafka ──► Spark Structured Streaming
 
 | Ocak–Ağustos 2023, 454.413 uçuş, kalkıştan 60 dk önceki bilgiyle | Donmuş model | Canlı model |
 |---|---:|---:|
-| ROC-AUC | 0,6554 | **0,7128** |
-| PR-AUC | 0,3611 | **0,4527** |
-| Aynı sayıda alarmla (208.401) yakalanan rötar | %62,9 | **%69,2** |
-| En riskli %10'da gerçek rötar oranı | %44,1 | **%56,2** |
+| ROC-AUC | 0,6513 | **0,7109** |
+| PR-AUC | 0,3469 | **0,4419** |
+| Aynı sayıda alarmla (221.253) yakalanan rötar | %65,4 | **%71,5** |
+| En riskli %10'da gerçek rötar oranı | %42,5 | **%54,9** |
 
 11 Ocak 2023 FAA NOTAM arızasında salgın alarmı 11:40 UTC'de, ülke çapında durdurma emrinden 50 dakika önce çaldı. 18 Nisan 2023 Southwest arızasında şirket alarmı, FAA duyurusundan 41 dakika önce geldi. Aynı alarm bütçesiyle ayarlanan sıradan gecikme alarmı 11 Ocak'ta ancak 15:10 UTC'de çaldı. Sayılar akışın yazdığı dosyalardan hesaplanır ([ölçümler](outputs/metrics/stage3_metrics.json)).
 
@@ -183,10 +196,10 @@ Panodaki düğmelerle çalışan akışa canlı arıza verilebilir veya haritada
 
 | Sınav | Sonuç |
 |---|---|
-| Haberlere geçmiş 14 olay. Liste ve doğru yanıtlar algoritmadan önce yazıldı | **12 doğru**. Yalnız en ateşli varlığa bakan basit kural 10 |
-| 2023'e rastgele yerleştirilen 750 kurgusal kriz, ilk üç saatte kaynağı bulunanlar | Ülke çapında %83, 400 km'lik fırtına %80, tek şirket %59 |
-| İki günün canlı akışına rastgele sırayla verilen 20 arıza | **20 doğru**, ortanca 3,7 saniyede. Tahminlerin hiçbiri değişmedi (en büyük fark 4·10⁻¹⁶) |
-| Yalnız yığın süresine bakan sıradan izleme, aynı 20 arıza | 6'sında yavaşlama görürdü, nedenini söyleyemezdi |
+| Haberlere geçmiş 14 olay. Liste ve doğru yanıtlar algoritmadan önce yazıldı | **12 doğru**. Yalnız en ateşli varlığa bakan basit kural 11 |
+| 2023'e rastgele yerleştirilen 750 kurgusal kriz, ilk üç saatte kaynağı bulunanlar | Ülke çapında %88, 400 km'lik fırtına %81, tek şirket %60 |
+| İki günün canlı akışına rastgele sırayla verilen 20 arıza | **20 doğru**, ortanca 3,6 saniyede. Tahminlerin hiçbiri değişmedi (en büyük fark 5·10⁻¹⁶) |
+| Yalnız yığın süresine bakan sıradan izleme, aynı 20 arıza | 4 arızada yavaşlama görürdü, nedenini söyleyemezdi |
 
 11 Ocak'ta "sorun ülke çapında" teşhisi alarmla aynı anda, durdurma emrinden 50 dakika önce kesinleşti. 18 Nisan'da kaynağın Southwest olduğu, FAA duyurusundan 26 dakika önce belli oldu.
 
@@ -194,7 +207,7 @@ Teşhis bir ilişkidir, kanıtlanmış neden değildir. Doktorun kuralları 23 M
 
 ### Kurulum ve sunum
 
-Canlı gösterim için Drive gerekmez. Üç senaryonun uçuşları ve iki model depoyla gelir (`data/sunum`, 1,2 MB). Yeni bir bilgisayarda sıra: bölüm 3'teki sanal ortam ve paketler, ardından aşağıdaki iki komut. İlki internet ister (yaklaşık 320 MB), sunum internetsiz çalışır. Drive'daki `data/processed` ve `models` klasörleri varsa her zaman onlar kullanılır.
+Canlı gösterim için Drive gerekmez. Üç senaryonun uçuşları ve iki model depoyla gelir (`data/sunum`, 1,2 MB). Yeni bir bilgisayarda sıra: bölüm 3'teki sanal ortam ve paketler, ardından aşağıdaki iki komut. İlki internet ister (yaklaşık 320 MB), sunum internetsiz çalışır. Drive'daki `data/processed` ve `models` klasörleri varsa onlar kullanılır. İki model birlikte eğitilmemişse veya eski rötar sınırına aitse yerlerini paketteki çifte bırakır.
 
 ```powershell
 # Java 17, Kafka, Spark-Kafka bağlayıcısı ve Windows dosyalarını kurar, denetler (yönetici izni ve Docker gerekmez)

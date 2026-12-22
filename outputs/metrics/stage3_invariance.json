@@ -1,7 +1,7 @@
 [
   {
     "koşu":"temiz",
-    "mesaj":4412,
+    "mesaj":4409,
     "karantina":0,
     "geç_kalan":0.0,
     "çöktü":false,
@@ -11,22 +11,22 @@
   },
   {
     "koşu":"kusurlu",
-    "mesaj":4539,
+    "mesaj":4536,
     "karantina":4,
     "geç_kalan":3.0,
     "çöktü":false,
     "tahmin":673,
     "aynı_uçuşlar":true,
-    "en_büyük_fark":4.440892099e-16
+    "en_büyük_fark":2.220446049e-16
   },
   {
     "koşu":"cokme",
-    "mesaj":4539,
+    "mesaj":4536,
     "karantina":4,
     "geç_kalan":null,
     "çöktü":true,
     "tahmin":673,
     "aynı_uçuşlar":true,
-    "en_büyük_fark":4.440892099e-16
+    "en_büyük_fark":2.220446049e-16
   }
 ]

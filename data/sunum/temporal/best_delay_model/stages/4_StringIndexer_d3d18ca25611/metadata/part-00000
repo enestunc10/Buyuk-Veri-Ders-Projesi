@@ -1,1 +1,0 @@
-{"class":"org.apache.spark.ml.feature.StringIndexerModel","timestamp":1797450811059,"sparkVersion":"3.5.10","uid":"StringIndexer_d3d18ca25611","paramMap":{"handleInvalid":"keep","outputCol":"DEP_TIME_BLOCK_IDX","inputCol":"DEP_TIME_BLOCK"},"defaultParamMap":{"stringOrderType":"frequencyDesc","handleInvalid":"error","outputCol":"StringIndexer_d3d18ca25611__output"}}

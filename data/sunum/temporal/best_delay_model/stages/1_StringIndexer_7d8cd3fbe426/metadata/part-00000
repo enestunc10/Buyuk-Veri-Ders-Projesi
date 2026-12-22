@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.StringIndexerModel","timestamp":1797969313570,"sparkVersion":"3.5.10","uid":"StringIndexer_7d8cd3fbe426","paramMap":{"outputCol":"AIRLINE_CODE_IDX","inputCol":"AIRLINE_CODE","handleInvalid":"keep"},"defaultParamMap":{"stringOrderType":"frequencyDesc","outputCol":"StringIndexer_7d8cd3fbe426__output","handleInvalid":"error"}}

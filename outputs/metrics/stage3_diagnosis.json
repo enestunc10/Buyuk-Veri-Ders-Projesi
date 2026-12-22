@@ -13,10 +13,10 @@
       "members": [
         "WN"
       ],
-      "inside": 5.64,
-      "outside": 0.62,
-      "score": 67.0,
-      "at": "2021-06-15 20:30",
+      "inside": 5.71,
+      "outside": 0.64,
+      "score": 68.1,
+      "at": "2021-06-15 20:15",
       "correct": true,
       "simple": "S:WN",
       "simple_correct": true
@@ -34,9 +34,9 @@
       "members": [
         "NK"
       ],
-      "inside": 48.72,
-      "outside": 1.41,
-      "score": 22.8,
+      "inside": 48.55,
+      "outside": 1.46,
+      "score": 22.4,
       "at": "2021-08-04 01:00",
       "correct": true,
       "simple": "S:NK",
@@ -55,9 +55,9 @@
       "members": [
         "WN"
       ],
-      "inside": 7.62,
-      "outside": 0.98,
-      "score": 45.1,
+      "inside": 7.36,
+      "outside": 0.95,
+      "score": 44.7,
       "at": "2021-10-10 19:00",
       "correct": true,
       "simple": "S:WN",
@@ -76,9 +76,9 @@
       "members": [
         "AA"
       ],
-      "inside": 9.68,
-      "outside": 1.18,
-      "score": 35.2,
+      "inside": 10.92,
+      "outside": 1.23,
+      "score": 37.2,
       "at": "2021-10-31 14:15",
       "correct": true,
       "simple": "S:AA",
@@ -102,14 +102,14 @@
       "members": [
         "MCO",
         "MIA",
-        "TPA",
         "FLL",
+        "TPA",
         "PIE",
         "SFB"
       ],
-      "inside": 7.83,
+      "inside": 8.53,
       "outside": 1.61,
-      "score": 39.4,
+      "score": 43.1,
       "at": "2022-04-02 22:45",
       "correct": true,
       "simple": "S:WN",
@@ -128,9 +128,9 @@
       "members": [
         "WN"
       ],
-      "inside": 17.84,
-      "outside": 1.57,
-      "score": 70.9,
+      "inside": 18.66,
+      "outside": 1.59,
+      "score": 71.9,
       "at": "2022-12-27 16:15",
       "correct": true,
       "simple": "S:WN",
@@ -152,9 +152,9 @@
       "found": "ülke",
       "core": "",
       "members": [],
-      "inside": 2.72,
-      "outside": 2.58,
-      "score": 72.7,
+      "inside": 2.8,
+      "outside": 2.65,
+      "score": 74.9,
       "at": "2023-01-03 03:30",
       "correct": false,
       "simple": "H:DEN",
@@ -170,7 +170,7 @@
       "core": "",
       "members": [],
       "inside": 6.67,
-      "outside": 6.0,
+      "outside": 6.04,
       "score": 289.2,
       "at": "2023-01-11 15:00",
       "correct": true,
@@ -193,9 +193,9 @@
         "DAL",
         "AUS"
       ],
-      "inside": 22.37,
-      "outside": 1.47,
-      "score": 80.9,
+      "inside": 21.87,
+      "outside": 1.4,
+      "score": 82.3,
       "at": "2023-02-01 01:00",
       "correct": true,
       "simple": "H:DFW",
@@ -219,13 +219,13 @@
         "BGR",
         "BTV"
       ],
-      "inside": 6.18,
-      "outside": 0.87,
-      "score": 27.4,
+      "inside": 5.59,
+      "outside": 0.81,
+      "score": 26.6,
       "at": "2023-03-14 16:45",
       "correct": false,
-      "simple": "H:LGA",
-      "simple_correct": false
+      "simple": "H:SFO",
+      "simple_correct": true
     },
     {
       "day": "2023-04-18",
@@ -240,9 +240,9 @@
       "members": [
         "WN"
       ],
-      "inside": 5.06,
-      "outside": 0.73,
-      "score": 36.9,
+      "inside": 4.99,
+      "outside": 0.69,
+      "score": 37.9,
       "at": "2023-04-18 16:00",
       "correct": true,
       "simple": "S:WN",
@@ -265,10 +265,10 @@
         "LGA",
         "EWR"
       ],
-      "inside": 2.35,
-      "outside": 0.54,
-      "score": 12.8,
-      "at": "2023-06-07 20:15",
+      "inside": 2.7,
+      "outside": 0.58,
+      "score": 13.3,
+      "at": "2023-06-07 21:00",
       "correct": true,
       "simple": "H:LGA",
       "simple_correct": true
@@ -289,13 +289,13 @@
         "LGA",
         "JFK",
         "EWR",
-        "PHL",
         "BOS",
+        "PHL",
         "BTV"
       ],
-      "inside": 5.52,
-      "outside": 1.34,
-      "score": 37.1,
+      "inside": 5.7,
+      "outside": 1.36,
+      "score": 37.8,
       "at": "2023-06-28 00:45",
       "correct": true,
       "simple": "H:LGA",
@@ -316,13 +316,13 @@
         "ORD",
         "MDW",
         "MSN",
-        "PIA",
         "ATW",
+        "PIA",
         "MKE"
       ],
-      "inside": 4.13,
-      "outside": 0.63,
-      "score": 42.3,
+      "inside": 4.38,
+      "outside": 0.61,
+      "score": 45.6,
       "at": "2023-07-12 21:15",
       "correct": true,
       "simple": "H:ORD",
@@ -345,145 +345,145 @@
       {
         "kind": "bölge",
         "calm": false,
-        "trials": 88,
-        "flights": 29.5,
-        "located": 0.7159090909090909,
-        "median_min": 120.0,
-        "curve": [
-          0.056818181818181816,
-          0.09090909090909091,
-          0.20454545454545456,
-          0.26136363636363635,
-          0.32954545454545453,
-          0.5340909090909091,
-          0.6363636363636364,
-          0.7159090909090909
-        ]
-      },
-      {
-        "kind": "bölge",
-        "calm": true,
-        "trials": 162,
-        "flights": 36.0,
-        "located": 0.8518518518518519,
-        "median_min": 67.5,
-        "curve": [
-          0.07407407407407407,
-          0.2345679012345679,
-          0.42592592592592593,
-          0.5555555555555556,
-          0.6358024691358025,
-          0.7716049382716049,
-          0.8024691358024691,
-          0.8518518518518519
-        ]
-      },
-      {
-        "kind": "ülke",
-        "calm": false,
-        "trials": 93,
-        "flights": 149.0,
-        "located": 0.7956989247311828,
-        "median_min": 120.0,
-        "curve": [
-          0.0,
-          0.010752688172043012,
-          0.07526881720430108,
-          0.16129032258064516,
-          0.3118279569892473,
-          0.5913978494623656,
-          0.7634408602150538,
-          0.7956989247311828
-        ]
-      },
-      {
-        "kind": "ülke",
-        "calm": true,
-        "trials": 157,
-        "flights": 160.0,
-        "located": 0.8535031847133758,
-        "median_min": 120.0,
-        "curve": [
-          0.0,
-          0.025477707006369428,
-          0.07643312101910828,
-          0.20382165605095542,
-          0.3375796178343949,
-          0.6305732484076433,
-          0.821656050955414,
-          0.8535031847133758
-        ]
-      },
-      {
-        "kind": "şirket",
-        "calm": false,
         "trials": 87,
-        "flights": 11.0,
-        "located": 0.4942528735632184,
-        "median_min": 120.0,
-        "curve": [
-          0.0,
-          0.04597701149425287,
-          0.06896551724137931,
-          0.11494252873563218,
-          0.19540229885057472,
-          0.27586206896551724,
-          0.367816091954023,
-          0.4942528735632184
-        ]
-      },
-      {
-        "kind": "şirket",
-        "calm": true,
-        "trials": 163,
-        "flights": 16.0,
-        "located": 0.6441717791411042,
+        "flights": 31.0,
+        "located": 0.7011494252873564,
         "median_min": 90.0,
         "curve": [
-          0.018404907975460124,
-          0.04294478527607362,
-          0.147239263803681,
-          0.26993865030674846,
-          0.3374233128834356,
-          0.50920245398773,
-          0.5828220858895705,
-          0.6441717791411042
+          0.05747126436781609,
+          0.10344827586206896,
+          0.21839080459770116,
+          0.3333333333333333,
+          0.40229885057471265,
+          0.5517241379310345,
+          0.6436781609195402,
+          0.7011494252873564
+        ]
+      },
+      {
+        "kind": "bölge",
+        "calm": true,
+        "trials": 163,
+        "flights": 37.0,
+        "located": 0.8711656441717791,
+        "median_min": 60.0,
+        "curve": [
+          0.07975460122699386,
+          0.2392638036809816,
+          0.44785276073619634,
+          0.5337423312883436,
+          0.6380368098159509,
+          0.7668711656441718,
+          0.8159509202453987,
+          0.8711656441717791
+        ]
+      },
+      {
+        "kind": "ülke",
+        "calm": false,
+        "trials": 92,
+        "flights": 151.0,
+        "located": 0.8586956521739131,
+        "median_min": 120.0,
+        "curve": [
+          0.0,
+          0.0,
+          0.06521739130434782,
+          0.13043478260869565,
+          0.34782608695652173,
+          0.6413043478260869,
+          0.7934782608695652,
+          0.8586956521739131
+        ]
+      },
+      {
+        "kind": "ülke",
+        "calm": true,
+        "trials": 158,
+        "flights": 161.0,
+        "located": 0.8924050632911392,
+        "median_min": 120.0,
+        "curve": [
+          0.0,
+          0.012658227848101266,
+          0.06329113924050633,
+          0.21518987341772153,
+          0.3860759493670886,
+          0.6518987341772152,
+          0.8481012658227848,
+          0.8924050632911392
+        ]
+      },
+      {
+        "kind": "şirket",
+        "calm": false,
+        "trials": 84,
+        "flights": 11.0,
+        "located": 0.4880952380952381,
+        "median_min": 120.0,
+        "curve": [
+          0.011904761904761904,
+          0.03571428571428571,
+          0.08333333333333333,
+          0.14285714285714285,
+          0.19047619047619047,
+          0.27380952380952384,
+          0.34523809523809523,
+          0.4880952380952381
+        ]
+      },
+      {
+        "kind": "şirket",
+        "calm": true,
+        "trials": 166,
+        "flights": 16.5,
+        "located": 0.6506024096385542,
+        "median_min": 90.0,
+        "curve": [
+          0.018072289156626505,
+          0.05421686746987952,
+          0.1927710843373494,
+          0.3192771084337349,
+          0.3855421686746988,
+          0.5301204819277109,
+          0.608433734939759,
+          0.6506024096385542
         ]
       },
       {
         "kind": "bölge",
         "calm": null,
         "trials": 250,
-        "flights": 34.0,
-        "located": 0.804,
+        "flights": 34.5,
+        "located": 0.812,
         "median_min": 75.0,
         "curve": [
-          0.068,
-          0.184,
-          0.348,
-          0.452,
-          0.528,
-          0.688,
-          0.744,
-          0.804
+          0.072,
+          0.192,
+          0.368,
+          0.464,
+          0.556,
+          0.692,
+          0.756,
+          0.812
         ]
       },
       {
         "kind": "ülke",
         "calm": null,
         "trials": 250,
-        "flights": 157.0,
-        "located": 0.832,
+        "flights": 158.0,
+        "located": 0.88,
         "median_min": 120.0,
         "curve": [
           0.0,
-          0.02,
-          0.076,
-          0.188,
-          0.328,
-          0.616,
-          0.8,
-          0.832
+          0.008,
+          0.064,
+          0.184,
+          0.372,
+          0.648,
+          0.828,
+          0.88
         ]
       },
       {
@@ -491,17 +491,17 @@
         "calm": null,
         "trials": 250,
         "flights": 14.0,
-        "located": 0.592,
-        "median_min": 120.0,
+        "located": 0.596,
+        "median_min": 90.0,
         "curve": [
-          0.012,
-          0.044,
-          0.12,
-          0.216,
-          0.288,
-          0.428,
-          0.508,
-          0.592
+          0.016,
+          0.048,
+          0.156,
+          0.26,
+          0.32,
+          0.444,
+          0.52,
+          0.596
         ]
       }
     ]
@@ -511,208 +511,206 @@
       {
         "day": "2023-01-11",
         "fault": "bozuk",
-        "longest_batch": 10.0,
+        "longest_batch": 1.4,
         "found": "bozuk",
-        "seconds": 3.2
+        "seconds": 1.7
       },
       {
         "day": "2023-01-11",
         "fault": "dengesiz",
-        "longest_batch": 2.08,
+        "longest_batch": 1.4,
         "found": "dengesiz",
-        "seconds": 5.9
+        "seconds": 6.3
       },
       {
         "day": "2023-01-11",
         "fault": "dengesiz",
-        "longest_batch": 1.76,
+        "longest_batch": 1.4,
         "found": "dengesiz",
         "seconds": 1.1
       },
       {
         "day": "2023-01-11",
         "fault": "sessiz",
-        "longest_batch": 1.59,
+        "longest_batch": 1.85,
         "found": "sessiz",
         "seconds": 3.6
       },
       {
         "day": "2023-01-11",
         "fault": "bozuk",
-        "longest_batch": 1.31,
+        "longest_batch": 1.32,
         "found": "bozuk",
         "seconds": 2.1
       },
       {
         "day": "2023-01-11",
         "fault": "yavas",
-        "longest_batch": 7.33,
+        "longest_batch": 7.17,
         "found": "yavas",
-        "seconds": 6.6
+        "seconds": 6.1
       },
       {
         "day": "2023-01-11",
         "fault": "sel",
-        "longest_batch": 1.6,
+        "longest_batch": 1.1,
+        "found": "sel",
+        "seconds": 1.0
+      },
+      {
+        "day": "2023-01-11",
+        "fault": "yavas",
+        "longest_batch": 7.28,
+        "found": "yavas",
+        "seconds": 5.0
+      },
+      {
+        "day": "2023-01-11",
+        "fault": "sel",
+        "longest_batch": 1.05,
         "found": "sel",
         "seconds": 0.9
       },
       {
         "day": "2023-01-11",
-        "fault": "yavas",
-        "longest_batch": 7.19,
-        "found": "yavas",
-        "seconds": 5.4
-      },
-      {
-        "day": "2023-01-11",
-        "fault": "sel",
-        "longest_batch": 1.42,
-        "found": "sel",
-        "seconds": 0.8
-      },
-      {
-        "day": "2023-01-11",
         "fault": "sessiz",
-        "longest_batch": 1.91,
+        "longest_batch": 1.55,
         "found": "sessiz",
-        "seconds": 3.7
+        "seconds": 3.5
       },
       {
         "day": "2023-07-20",
         "fault": "yavas",
-        "longest_batch": 7.35,
+        "longest_batch": 7.65,
         "found": "yavas",
-        "seconds": 6.1
+        "seconds": 5.2
       },
       {
         "day": "2023-07-20",
         "fault": "dengesiz",
-        "longest_batch": 0.97,
+        "longest_batch": 1.48,
         "found": "dengesiz",
-        "seconds": 1.2
+        "seconds": 1.0
       },
       {
         "day": "2023-07-20",
         "fault": "sessiz",
-        "longest_batch": 1.82,
+        "longest_batch": 1.52,
         "found": "sessiz",
         "seconds": 3.9
       },
       {
         "day": "2023-07-20",
         "fault": "bozuk",
-        "longest_batch": 1.26,
+        "longest_batch": 1.06,
         "found": "bozuk",
         "seconds": 2.3
       },
       {
         "day": "2023-07-20",
         "fault": "dengesiz",
-        "longest_batch": 1.26,
+        "longest_batch": 1.4,
         "found": "dengesiz",
+        "seconds": 5.3
+      },
+      {
+        "day": "2023-07-20",
+        "fault": "sel",
+        "longest_batch": 1.68,
+        "found": "sel",
+        "seconds": 4.7
+      },
+      {
+        "day": "2023-07-20",
+        "fault": "sessiz",
+        "longest_batch": 1.37,
+        "found": "sessiz",
+        "seconds": 3.8
+      },
+      {
+        "day": "2023-07-20",
+        "fault": "yavas",
+        "longest_batch": 7.09,
+        "found": "yavas",
         "seconds": 5.2
       },
       {
         "day": "2023-07-20",
         "fault": "sel",
-        "longest_batch": 1.21,
+        "longest_batch": 1.34,
         "found": "sel",
-        "seconds": 4.4
-      },
-      {
-        "day": "2023-07-20",
-        "fault": "sessiz",
-        "longest_batch": 1.29,
-        "found": "sessiz",
-        "seconds": 3.7
-      },
-      {
-        "day": "2023-07-20",
-        "fault": "yavas",
-        "longest_batch": 7.21,
-        "found": "yavas",
-        "seconds": 7.1
-      },
-      {
-        "day": "2023-07-20",
-        "fault": "sel",
-        "longest_batch": 1.19,
-        "found": "sel",
-        "seconds": 0.8
+        "seconds": 0.9
       },
       {
         "day": "2023-07-20",
         "fault": "bozuk",
-        "longest_batch": 1.28,
+        "longest_batch": 1.36,
         "found": "bozuk",
-        "seconds": 1.5
+        "seconds": 1.4
       }
     ],
     "runs": [
       {
-        "run_id": "ariza-0111-121715",
+        "run_id": "ariza-0111-232822",
         "start": "2023-01-11 09:00:00",
         "end": "2023-01-12 02:20:00",
         "sent": {
-          "olay": 6229,
+          "olay": 6216,
           "saat": 4344,
-          "kopya": 122503,
-          "bozuk": 4568,
+          "kopya": 121452,
+          "bozuk": 4644,
           "gelecek": 2,
           "hayalet": 3
         },
-        "repeated": 122503,
-        "quarantined": 4570,
+        "repeated": 121452,
+        "quarantined": 4646,
         "late": 3,
-        "usual_batch": 0.87,
-        "extra": [
-          "takildi"
-        ],
+        "usual_batch": 0.75,
+        "extra": [],
         "predictions": 1685,
         "same_flights": true,
         "max_difference": 4.440892098500626e-16
       },
       {
-        "run_id": "ariza-0720-122431",
+        "run_id": "ariza-0720-233402",
         "start": "2023-07-20 11:00:00",
         "end": "2023-07-21 04:20:00",
         "sent": {
-          "olay": 6199,
+          "olay": 6174,
           "saat": 4344,
-          "kopya": 124051,
-          "bozuk": 4744,
+          "kopya": 120498,
+          "bozuk": 4669,
           "gelecek": 2,
           "hayalet": 3
         },
-        "repeated": 124051,
-        "quarantined": 4746,
+        "repeated": 120498,
+        "quarantined": 4671,
         "late": 3,
-        "usual_batch": 0.67,
+        "usual_batch": 0.76,
         "extra": [],
         "predictions": 1741,
         "same_flights": true,
-        "max_difference": 4.371503159461554e-16
+        "max_difference": 4.649058915617843e-16
       }
     ],
     "correct": 20,
     "trials": 20,
-    "simple_noticed": 6,
-    "median_s": 3.6500000000000004
+    "simple_noticed": 4,
+    "median_s": 3.55
   },
   "threshold": {
-    "trials": 14549,
+    "trials": 20389,
     "quantiles": {
       "0.5": 1.8,
       "0.9": 3.3,
       "0.95": 4.2,
-      "0.99": 6.6,
-      "0.999": 10.045199999999932
+      "0.99": 6.7,
+      "0.999": 10.161200000000099
     },
     "suspect": 6.5,
     "significant": 10.0,
-    "above_suspect": 0.011547185373565194,
-    "above_significant": 0.001237198432881985
+    "above_suspect": 0.011771053018784639,
+    "above_significant": 0.001275197410368336
   },
   "leads": [
     {

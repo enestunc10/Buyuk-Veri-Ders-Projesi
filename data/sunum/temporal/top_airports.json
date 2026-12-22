@@ -1,4 +1,13 @@
 {
+  "class_counts": {
+    "0": 2045394,
+    "1": 413995
+  },
+  "train_rows": 2459389,
+  "weights": {
+    "0": 0.6012017733502689,
+    "1": 2.9703124433869976
+  },
   "top_origins": [
     "ATL",
     "DFW",
@@ -103,24 +112,16 @@
     "SAT",
     "JAX"
   ],
-  "weights": {
-    "1": 2.865058340556006,
-    "0": 0.6057056376635627
-  },
-  "train_rows": 2459389,
-  "class_counts": {
-    "1": 429204,
-    "0": 2030185
-  },
   "top_k_airports": 50,
   "train_max_year": 2022,
   "best_regime": "A",
   "algorithm": "GBT",
   "params": {
-    "maxDepth": 6,
+    "maxDepth": 4,
     "maxIter": 30
   },
   "protocol": "temporal_v3",
   "demo": false,
-  "pipeline_uid": "PipelineModel_4abfddea6d82"
+  "delay_rule": "ARR_DELAY > 15",
+  "pipeline_uid": "PipelineModel_4600a75c59ad"
 }
