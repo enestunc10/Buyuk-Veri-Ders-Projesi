@@ -161,7 +161,7 @@ def present(options=()):
     environment = dict(os.environ)
     if (JDK_DIR / "bin").exists():  # aynı pencerede açılan Aşama 1-2 defterleri de bu Java'yı kullansın
         environment.update(JAVA_HOME=str(JDK_DIR), PATH=str(JDK_DIR / "bin") + os.pathsep + os.environ.get("PATH", ""))
-    environment.update(spark_environment(HOME, sys.prefix))
+    environment.update(spark_environment(HOME, sys.prefix, PROJECT_ROOT))
     with tempfile.TemporaryDirectory(prefix="ymh421_") as root:
         folder = Path(root) / "kernels" / "ymh421-spark"
         folder.mkdir(parents=True)
