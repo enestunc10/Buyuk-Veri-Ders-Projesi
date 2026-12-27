@@ -12,11 +12,14 @@ from __future__ import annotations
 import ctypes
 import os
 import platform
+import re
 import sys
 from pathlib import Path
 from typing import Dict, Optional
 
 from src.config import PROJECT_ROOT, TOOLS_DIR
+from src.streaming.paths import spark_environment
+from src.streaming.settings import JDK_DIR
 
 
 def _to_short_path(path_str: str) -> str:
@@ -28,6 +31,12 @@ def _to_short_path(path_str: str) -> str:
     return buf.value if res > 0 else path_str
 
 
+def _java_major(java_home: str) -> str:
+    """Klasör adındaki ana sürüm: 'jdk-17' -> '17', 'jdk-21.0.11.10-hotspot' -> '21'."""
+    number = re.search(r"\d+", Path(java_home).name)
+    return number.group() if number else ""
+
+
 def _find_compatible_java_home() -> Optional[str]:
     """Spark 3.5.x için uyumlu bir Java 17 (veya Java 11) kurulumu bulur."""
     candidates = [
@@ -35,6 +44,7 @@ def _find_compatible_java_home() -> Optional[str]:
         *sorted(Path(r"C:\Program Files\Microsoft").glob("jdk-17*"), reverse=True),
         *sorted(Path(r"C:\Program Files\Eclipse Adoptium").glob("jdk-17*"), reverse=True),
         *sorted(Path(r"C:\Program Files\Java").glob("jdk-17*"), reverse=True),
+        JDK_DIR,  # `python -m src.streaming.setup_env` komutunun kurduğu Java 17
         *sorted(Path(r"C:\Program Files\Eclipse Adoptium").glob("jdk-11*"), reverse=True),
     ]
     for path in candidates:
@@ -56,7 +66,7 @@ def configure_spark_env() -> Dict[str, str]:
     # 2. Windows'ta Java 17 LTS'e yönlendir (JDK 21/23 Spark 3.5 SecurityManager hatasını önler)
     if platform.system() == "Windows":
         current_java = os.environ.get("JAVA_HOME", "")
-        if "17" not in current_java and "11" not in current_java:
+        if _java_major(current_java) not in ("17", "11"):
             compat_java = _find_compatible_java_home()
             if compat_java:
                 os.environ["JAVA_HOME"] = compat_java
@@ -78,6 +88,9 @@ def configure_spark_env() -> Dict[str, str]:
             applied["HADOOP_HOME"] = short_hadoop
         elif os.environ.get("HADOOP_HOME"):
             applied["HADOOP_HOME"] = os.environ["HADOOP_HOME"]
+
+        # 4. Java veya proje klasörünün yolunda Türkçe harf varsa Spark yine açılsın
+        os.environ.update(spark_environment(PROJECT_ROOT, sys.prefix, os.environ.get("JAVA_HOME", "")))
 
     applied.setdefault("JAVA_HOME", os.environ.get("JAVA_HOME", "NOT_SET"))
     return applied

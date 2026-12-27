@@ -6,6 +6,29 @@
 
 ---
 
+## Yeni bir bilgisayarda kurulum
+
+Windows ve [Python 3.11](https://www.python.org/downloads/release/python-3119/) gerekir. 2. ve 3. adımlar internet ister.
+
+1. Depoyu indirin. Klasörün yolunda Türkçe harf olmasın (örneğin `C:\proje`), yoksa Spark açılmayabilir.
+2. `Ilk_Kurulum.bat` dosyasına çift tıklayın. Python ortamını ve paketleri kurar.
+3. Proje klasöründe PowerShell açıp aşağıdaki komutu çalıştırın. Java 17, Kafka ve Windows için gereken Hadoop dosyalarını indirir (yaklaşık 320 MB). Bilgisayardaki diğer Java sürümlerini değiştirmez.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m src.streaming.setup_env
+   ```
+
+   Windows kullanıcı adınızda Türkçe harf varsa bu komuttan önce `setx YMH421_HOME C:\ymh421` yazın ve PowerShell'i kapatıp yeniden açın. Dosyalar böylece `C:\ymh421` klasörüne iner. Java'nın yolunda Türkçe harf olursa 04 ve 05 açılmaz.
+
+4. [Kaggle'dan](https://www.kaggle.com/datasets/patrickzel/flight-delay-and-cancellation-dataset-2019-2023) `flights_sample_3m.csv` dosyasını indirip `data/raw/` klasörüne koyun.
+5. `Jupyter_Baslat.bat` ile Jupyter'i açın. `notebooks/` klasöründeki 01, 02, 03, 04 ve 05 numaralı defterleri bu sırayla çalıştırın. Defterler birbirinin ürettiği dosyaları okur, biri bitmeden diğerini başlatmayın.
+
+01 ve 02 tam veriyle toplam yaklaşık 20 dakika sürer. 03 canlı gösterimdir, hücrelerini defterdeki açıklamalara göre tek tek çalıştırın. Yalnız 03'ü görmek için 4. adım gerekmez.
+
+**Google Colab desteklenmez.** Proje Python 3.11 ve Java 17 ile çalışır, Colab'da ise Python 3.13 ve Java 21 vardır (Aralık 2026). Defterler `src/` klasöründeki kodu da kullanır, Colab ise yalnız defterin kendisini açar. 03'ün haritası yalnız defterin çalıştığı bilgisayarda açılır.
+
+Kayıtlı sonuçları görmek için kurulum gerekmez, defterleri GitHub'da açmak yeterlidir.
+
 ## Çalıştırma
 
 - **Çevrimdışı ekran** için [demo/index.html](demo/index.html) dosyasını tarayıcıda açın. Aynı klasördeki `data.js` ve `app.js` dosyaları gereklidir. Kurulum gerekmez. SQL ve graf tablolarının özetleri, yönlü rota arama, 11 Ocak 2023 kalkışlarının tekrarı ve ayrı bir MLlib karar ağacının test sonuçları yer alır. Tekrar, Kafka bağlantısı kurmaz.
