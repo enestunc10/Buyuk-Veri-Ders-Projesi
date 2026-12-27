@@ -4,6 +4,10 @@
 **Ders:** YMH421 – Büyük Veri Analitiği (Ankara Üniversitesi, Yazılım Mühendisliği)  
 **Ana Platform:** Apache Spark (PySpark) + Jupyter Notebook  
 
+![Canlı harita: 11 Ocak 2023'te rötarın ülkeye yayılması](docs/asama3/rotar_haritasi_20sn.gif)
+
+Aşama 3'ün canlı haritası, uçuşların durdurulduğu 11 Ocak 2023 günü. 20 saniyelik kayıt yaklaşık 3 kat hızlandırıldı ([video hali](docs/asama3/rotar_haritasi_20sn.mp4)).
+
 ---
 
 ## Yeni bir bilgisayarda kurulum
