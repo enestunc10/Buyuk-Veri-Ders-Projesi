@@ -36,7 +36,7 @@ Proje hedefi `ARR_DELAY > 15`. 2.913.802 ölçümden 515.289'u pozitiftir. Tam 1
 ## 2. Veri Setleri
 
 1. **US Flight Delay and Cancellation Dataset (Ocak 2019 – Ağustos 2023)** — US DOT / Bureau of Transportation Statistics (Kaggle)
-   - Link: https://www.kaggle.com/datasets/patrickzel/flight-delay-and-cancellation-dataset-20192023
+   - Link: https://www.kaggle.com/datasets/patrickzel/flight-delay-and-cancellation-dataset-2019-2023
    - Dosya: `flights_sample_3m.csv` (3.000.000 uçuş, 32 sütun, ~614 MB / 585.7 MiB)
    - Kayıt yeri: `data/raw/flights_sample_3m.csv`
 2. **OpenFlights Airports Reference Dataset** — OpenFlights (GitHub)
