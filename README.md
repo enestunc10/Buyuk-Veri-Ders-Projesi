@@ -114,7 +114,7 @@ Sunum modu uçuş anahtarının sabit bir özetiyle yaklaşık %2 örnek seçer.
 
 ### Canlı gösterim ve teknik sorular
 
-[İlk defter](notebooks/01_preprocessing_and_mapreduce.ipynb) içinde §3'te filtrelerin etkisini, §4'te bir uçuşun nasıl anahtar ve kısmi toplamlara dönüştüğünü gösterin. [İkinci defter](notebooks/02_mllib_delay_prediction.ipynb) §5'te model seçimini, §6'da alternatif kararları ve §§8–9'da test sonuçlarını açıklayın. [Teknik savunma defteri](notebooks/00_asama_1_2_teknik_savunma.ipynb) tam çalıştırmaya ait soruları, ölçümleri ve model dosyalarından bağımsız hesap kontrollerini içerir. Bu ek defter modeli değiştirmez. Tam kontroller için yerel Parquet ve model klasörleri gerekir.
+[İlk defter](notebooks/01_preprocessing_and_mapreduce.ipynb) içinde §3'te filtrelerin etkisini, §4'te bir uçuşun nasıl anahtar ve kısmi toplamlara dönüştüğünü gösterin. [İkinci defter](notebooks/02_mllib_delay_prediction.ipynb) §5'te model seçimini, §6'da alternatif kararları ve §§8–9'da test sonuçlarını açıklayın.
 
 ### Dönemler ve model seçimi
 
@@ -288,7 +288,6 @@ Repoyu `git clone` ettikten sonra Drive üzerinden paylaşılan büyük dosyalar
 │           ├── winutils.exe
 │           └── hadoop.dll
 ├── notebooks/
-│   ├── 00_asama_1_2_teknik_savunma.ipynb
 │   ├── 00_asama_3_teknik_savunma.ipynb
 │   ├── 01_preprocessing_and_mapreduce.ipynb
 │   ├── 02_mllib_delay_prediction.ipynb
